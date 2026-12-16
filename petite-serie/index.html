@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Petite Série : le dossier de sécurité de vos créations</title>
+<meta name="description" content="Créatrices et créateurs : préparez le dossier de sécurité, l’étiquette et les mentions d’annonce demandés par le règlement européen (RSGP). Gratuit pour une création.">
+<meta property="og:title" content="Petite Série : le dossier de sécurité de vos créations">
+<meta property="og:description" content="Dossier, étiquette et mentions d’annonce pour vos créations faites main.">
+<meta name="theme-color" content="#cfe2da">
+<link rel="icon" href="icone.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<style>
+.accueil{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:40px;align-items:center;padding-block:34px 80px}
+.accueil .intro{font-size:20px;margin:22px 0 28px;max-width:44ch}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.note{color:var(--encre-2);font-size:15px;margin:14px 0 0}
+.scene{position:relative;padding-top:74px}
+.scene .corde{position:absolute;z-index:1;pointer-events:none;top:-130px;left:50%;width:120px;height:236px;transform:translateX(-50%);overflow:visible}
+.etiquette{position:relative;background:var(--papier);max-width:390px;margin:0 auto;padding:74px 28px 26px;clip-path:polygon(17% 0,83% 0,100% 13%,100% 100%,0 100%,0 13%);transform-origin:50% 30px;animation:pend 2.6s cubic-bezier(.3,.1,.3,1) both}
+@keyframes pend{0%{transform:rotate(7deg)}30%{transform:rotate(-4.5deg)}60%{transform:rotate(2.2deg)}82%{transform:rotate(-.8deg)}100%{transform:none}}
+.oeillet{position:absolute;top:20px;left:50%;width:28px;height:28px;margin-left:-14px;border-radius:50%;border:6px solid var(--fil);background:var(--celadon)}
+.etiquette strong{display:block;font:700 27px/1.15 var(--titre);letter-spacing:-.02em}
+.etiquette dl{margin:16px 0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:15px}
+.etiquette dt{color:var(--encre-2)}.etiquette dd{margin:0;font-weight:600}
+.etiquette ul{margin:0;padding:14px 0 0 18px;border-top:2px dashed var(--trait);font-size:15px;min-height:138px}
+.etiquette li+li{margin-top:4px}
+.choix{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:26px auto 0;max-width:440px;padding:0;border:0}
+.choix legend{width:100%;text-align:center;font-size:15px;color:var(--encre-2);margin-bottom:8px;padding:0}
+.choix button{min-height:44px;padding:8px 15px;border:1.5px solid var(--encre);background:transparent;border-radius:22px;color:var(--encre);font:600 15px/1 var(--texte);cursor:pointer}
+.choix button[aria-pressed=true]{background:var(--encre);color:#fff}
+.pieces{background:var(--papier);padding-block:84px}
+.pieces h2{max-width:22ch;margin-bottom:44px}
+.piece{display:grid;grid-template-columns:minmax(0,15ch) minmax(0,1fr) minmax(0,1.1fr);gap:14px 44px;padding-block:28px;border-top:2px solid var(--encre)}
+.piece p{margin:0}
+.piece blockquote{margin:0;background:var(--celadon-clair);padding:16px 18px;font-size:15px;line-height:1.5}
+.piece blockquote b{display:block}
+.marche{padding-block:84px;display:grid;grid-template-columns:1fr 1.25fr;gap:40px 70px}
+.marche ol{margin:0;padding:0;list-style:none;counter-reset:n}
+.marche li{counter-increment:n;display:grid;grid-template-columns:54px 1fr;margin-bottom:28px}
+.marche li::before{content:counter(n);font:700 34px/1 var(--titre);color:var(--cobalt)}
+.marche li p{margin:4px 0 0}
+.limites{background:var(--encre);color:#fff;padding-block:76px}
+.limites .large{display:grid;grid-template-columns:1fr 1fr;gap:40px 70px}
+.limites h2{grid-column:1/-1;max-width:24ch}
+.limites ul{margin:12px 0 0;padding-left:20px}.limites li{margin-bottom:8px}
+.offre{background:var(--fil);padding-block:76px}
+.offre .large{display:grid;grid-template-columns:1.1fr 1fr;gap:34px 70px;align-items:start}
+.offre p:last-child{margin-bottom:0}
+.tarifs{width:100%;border-collapse:collapse;font-size:16px}
+.tarifs th,.tarifs td{text-align:left;padding:13px 10px 13px 0;border-bottom:1.5px solid #14294b55;vertical-align:top}
+.tarifs th{font-weight:600}.tarifs td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-right:0}
+.questions{padding-block:84px}
+.questions h2{margin-bottom:26px}
+details{border-top:1.5px solid var(--encre);padding:0}
+details:last-of-type{border-bottom:1.5px solid var(--encre)}
+summary{cursor:pointer;padding:18px 34px 18px 0;font:650 19px/1.3 var(--titre);list-style:none;position:relative}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:6px;top:13px;font:400 28px/1 var(--texte)}
+details[open] summary::after{content:"–"}
+details p{padding-right:34px}
+@media(max-width:820px){
+  .accueil{grid-template-columns:1fr;padding-block:18px 60px;gap:46px}
+  .actions .bouton{flex:1 1 100%}
+  .scene{padding-top:40px}
+  .scene .corde{top:-18px;height:88px}
+  .piece,.marche,.limites .large,.offre .large{grid-template-columns:1fr}
+  .pieces,.marche,.limites,.offre,.questions{padding-block:56px}
+}
+</style>
+</head>
+<body>
+<header class="large haut">
+  <a class="marque" href="./"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 3h14l6 6v20H3V9z" fill="#2340b8"/><circle cx="16" cy="10" r="3.4" fill="#f2bd2b"/><path d="M9 18h14M9 23h9" stroke="#fff" stroke-width="2.4"/></svg>Petite Série</a>
+  <a href="atelier/">Ouvrir l’atelier</a>
+</header>
+<main>
+<section class="large accueil">
+  <div>
+    <h1>Vous fabriquez à la main. Voici le dossier de sécurité qui va avec.</h1>
+    <p class="intro">Depuis décembre 2024, chaque création vendue en Europe doit avoir sa fiche de sécurité et son étiquette. Répondez à quelques questions sur la vôtre et imprimez-les.</p>
+    <div class="actions"><a class="bouton" href="atelier/">Préparer mon dossier</a><a class="bouton clair" href="atelier/#exemple">Voir un exemple</a></div>
+    <p class="note">Gratuit pour une création, sans compte. Vos réponses restent sur votre appareil.</p>
+  </div>
+  <div class="scene">
+    <svg class="corde" viewBox="0 0 120 236" aria-hidden="true"><path d="M30 0C34 90 92 130 60 214C40 130 84 90 88 0" fill="none" stroke="#f2bd2b" stroke-width="5" stroke-linecap="round"/></svg>
+    <div class="etiquette" id="etq" aria-live="polite"><i class="oeillet"></i><strong id="e-nom"></strong><dl><dt>Modèle</dt><dd id="e-ref"></dd><dt>Lot</dt><dd>2026-11</dd><dt>Fabricant</dt><dd>Votre atelier, votre adresse, votre e&#8209;mail</dd></dl><ul id="e-av"></ul></div>
+    <fieldset class="choix" id="choix"><legend>Que fabriquez-vous ?</legend></fieldset>
+  </div>
+</section>
+
+<section class="pieces"><div class="large">
+  <h2>Quatre documents à partir des mêmes réponses</h2>
+  <div class="piece"><h3>Le dossier</h3><p>La description de la création, les risques que vous avez examinés et ce que vous avez fait pour chacun. Vous le gardez dix ans et le montrez en cas de contrôle.</p><blockquote><b>Choc thermique ou brûlure</b>Risque maîtrisé : essais à l’eau bouillante réalisés sur la série, consignes four et micro-ondes indiquées.</blockquote></div>
+  <div class="piece"><h3>L’étiquette</h3><p>Référence, lot, coordonnées et avertissements, au bon format pour le produit ou son emballage.</p><blockquote><b>Tasse Brume</b>Modèle TAS-01, lot 2026-11<br>Atelier Brume, 12 rue de l’Exemple, 35000 Rennes</blockquote></div>
+  <div class="piece"><h3>Le texte d’annonce</h3><p>Les informations à afficher quand vous vendez en ligne. Copiez le texte et collez-le sur Etsy ou sur votre boutique.</p><blockquote><b>Sécurité du produit</b>Ne pas utiliser une pièce ébréchée ou fendue. Éviter les chocs thermiques.</blockquote></div>
+  <div class="piece"><h3>Le registre</h3><p>Une page pour noter les réclamations et les incidents, avec la marche à suivre si une création blesse quelqu’un.</p><blockquote><b>À noter à chaque fois</b>La date, la création et son lot, ce qui s’est passé, ce que vous avez décidé.</blockquote></div>
+</div></section>
+
+<section class="large marche">
+  <h2>Vous connaissez votre création mieux que personne</h2>
+  <ol>
+    <li><div><h3>Vous la décrivez</h3><p>Matières, dimensions, usage. Si des règles plus strictes s’appliquent, par exemple pour un jouet, l’outil vous arrête et vous dit lesquelles.</p></div></li>
+    <li><div><h3>Vous passez les risques en revue</h3><p>La liste dépend de votre métier : le nickel pour un bijou, la flamme pour une bougie, le plomb pour un émail. Vous indiquez ce que vous avez réellement fait.</p></div></li>
+    <li><div><h3>Vous imprimez</h3><p>Le dossier part en PDF, l’étiquette sur votre imprimante, le texte dans votre annonce.</p></div></li>
+  </ol>
+</section>
+
+<section class="limites"><div class="large">
+  <h2>Ce que l’outil fait, et ce qu’il ne fait pas</h2>
+  <div><h3>Il convient pour</h3><ul><li>les bijoux, la céramique et les bougies</li><li>le textile, la couture et la maroquinerie</li><li>les objets en bois, la papeterie et la décoration</li></ul></div>
+  <div><h3>Il ne suffit pas pour</h3><ul><li>les jouets et les articles pour bébés</li><li>les savons et les autres cosmétiques</li><li>les lampes et tout ce qui est électrique</li></ul></div>
+  <p>Petite Série met en forme vos réponses. Il ne teste pas vos créations, ne délivre pas de certificat et ne remplace ni un laboratoire ni un conseil juridique. Vous restez responsable de ce que vous déclarez.</p>
+</div></section>
+
+<section class="offre" id="pilote"><div class="large">
+  <div><h2>Dix ateliers pilotes, gratuitement</h2><p style="margin-top:18px">Petite Série démarre. Les dix premiers ateliers reçoivent l’accès complet sans payer. En échange, ils racontent en quinze minutes ce qui les a aidés et ce qui manque.</p><p id="contact">Vous avez reçu une invitation ? Répondez à ce message pour recevoir votre clé d’accès.</p></div>
+  <table class="tarifs"><tbody>
+    <tr><th>Une création<br><span style="font-weight:400">Les quatre documents, sans limite de temps</span></th><td>Gratuit</td></tr>
+    <tr><th>Accès complet, ateliers pilotes<br><span style="font-weight:400">Créations illimitées et planches d’étiquettes A4</span></th><td>Gratuit</td></tr>
+    <tr><th>Accès complet, après le pilote<br><span style="font-weight:400">Prix envisagé, pas encore en vente</span></th><td>39 € une fois</td></tr>
+  </tbody></table>
+</div></section>
+
+<section class="large questions">
+  <h2>Questions fréquentes</h2>
+  <details><summary>Suis-je concerné si je vends très peu ?</summary><p>Oui, si vous vendez dans le cadre d’une activité professionnelle, micro-entreprise comprise. Le règlement ne prévoit pas d’exception selon la taille. Le dossier est en revanche proportionné : il est plus léger pour une création simple et peu risquée. Les ventes entre particuliers ne sont pas concernées.</p></details>
+  <details><summary>Faut-il un dossier par pièce ?</summary><p>Un dossier par modèle suffit en général quand les matières, la fabrication et les risques sont les mêmes. Si vous changez d’émail, de mèche ou de fournisseur, mettez-le à jour.</p></details>
+  <details><summary>Et mes créations d’avant décembre 2024 ?</summary><p>Les nouvelles exigences visent les produits mis sur le marché après le 13 décembre 2024. Une création que vous fabriquez et vendez aujourd’hui est donc concernée, même si le modèle est ancien.</p></details>
+  <details><summary>Pourquoi ne pas utiliser un modèle gratuit ?</summary><p>Vous pouvez, et certains sont bien faits. Un modèle vous laisse trouver seul les risques à examiner. Ici, la liste est déjà adaptée à votre métier, et l’étiquette et le texte d’annonce sont remplis en même temps.</p></details>
+  <details><summary>Où vont mes informations ?</summary><p>Nulle part. Elles sont enregistrées dans votre navigateur, sur votre appareil. Pensez à exporter une sauvegarde : si vous effacez les données du navigateur, vos dossiers disparaissent.</p></details>
+  <details><summary>Sur quels textes vous appuyez-vous ?</summary><p>Sur le <a href="https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32023R0988">règlement (UE) 2023/988</a>, surtout ses articles 9, 19 et 20, sur les <a href="https://eur-lex.europa.eu/eli/C/2025/6233/oj">lignes directrices de la Commission européenne</a> et sur la <a href="https://www.economie.gouv.fr/dgccrf/Publications/Vie-pratique/Fiches-pratiques/obligation-generale-de-securite">fiche de la DGCCRF</a>. Contenu vérifié en décembre 2026.</p></details>
+</section>
+</main>
+<footer class="pied"><div class="large"><span>Petite Série, projet expérimental</span><a href="mentions.html">Mentions et confidentialité</a><a href="atelier/">Ouvrir l’atelier</a><a class="maison" href="/" aria-label="Accueil des applis"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 3l9 8v10h-6v-6H9v6H3z"/></svg></a></div></footer>
+<script src="config.js"></script>
+<script src="atelier/data.js"></script>
+<script>
+const D={bijou:['Boucles Lune','BIJ-03'],ceramique:['Tasse Brume','TAS-01'],bougie:['Bougie Verger','BOU-07'],textile:['Écharpe Givre','ECH-02'],cuir:['Porte-cartes Pli','CUI-04'],bois:['Étagère Rive','BOI-05']},$=i=>document.getElementById(i);
+function montre(k){$('e-nom').textContent=D[k][0];$('e-ref').textContent=D[k][1];const a=k==='ceramique'?METIERS[k].a.slice(1):METIERS[k].a;$('e-av').replaceChildren(...a.slice(0,3).map(t=>{const l=document.createElement('li');l.textContent=t;return l}));document.querySelectorAll('#choix button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===k));}
+Object.keys(D).forEach(k=>{const b=document.createElement('button');b.type='button';b.dataset.k=k;b.textContent=METIERS[k].n;b.onclick=()=>{montre(k);const e=$('etq');e.style.animation='none';e.offsetWidth;e.style.animation=''};$('choix').append(b)});
+montre('ceramique');
+if(CONTACT){const a=document.createElement('a');a.className='bouton';a.style.cssText='background:#14294b;border-color:#14294b';a.href='mailto:'+CONTACT+'?subject='+encodeURIComponent('Atelier pilote Petite Série');a.textContent='Demander un accès pilote';$('contact').replaceChildren(a)}
+</script>
+</body>
+</html>
