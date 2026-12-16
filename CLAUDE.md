@@ -1,0 +1,9 @@
+# corentinbzy.github.io
+
+Site personnel de Corentin, publié par GitHub Pages depuis la branche `main` (racine) à l'adresse https://corentinbzy.github.io/.
+
+- Chaque nouveau site va dans son propre dossier à la racine (`/nom-du-site/index.html`), et sera en ligne à `https://corentinbzy.github.io/nom-du-site/`.
+- Ajouter une carte pour chaque nouveau site dans `index.html` (page d'accueil).
+- Noms de dossiers en minuscules, sans espaces ni accents.
+- Cadence vit dans son propre dépôt (`CorentinBzy/cadence`) et est servi à `/cadence/` : ne pas créer de dossier `cadence/` ici, il masquerait ce site.
+- Fichier `.nojekyll` à garder : les fichiers sont servis tels quels.
