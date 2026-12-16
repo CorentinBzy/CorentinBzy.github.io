@@ -2,7 +2,14 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#17181c">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" href="/icons/favicon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mes applis">
 <title>Corentin Bouzy — projets</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
@@ -10,7 +17,7 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f2ec,#111215);--card:light-dark(#fff,#1b1d22);--line:light-dark(#dcd8ce,#2d3038);--ink:light-dark(#17181c,#eceef2);--mute:light-dark(#686a72,#8e919b);--acc:#ff5a36}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Manrope,system-ui,sans-serif}
-main{max-width:860px;margin:0 auto;padding:64px 20px}
+main{max-width:860px;margin:0 auto;padding:64px 20px;padding-top:calc(48px + env(safe-area-inset-top));padding-bottom:calc(48px + env(safe-area-inset-bottom))}
 h1{font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 10px}
 p.lead{color:var(--mute);margin:0 0 40px}
 .list{display:grid;gap:12px}
