@@ -37,5 +37,11 @@ a.card i{margin-left:auto;font-style:normal;font-size:22px;color:var(--c)}
     <a class="card" href="/votes-deputes/" style="--c:#2f6fdb"><div><b>Votes des députés</b><span>Comment chaque député a voté aux scrutins publics de l'Assemblée nationale : hémicycle, filtres par mesure, député et parti.</span></div><i>→</i></a>
   </div>
 </main>
+<div id="rot" hidden style="position:fixed;inset:0;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:12px;text-align:center;padding:24px"><svg viewBox="0 0 24 24" width="80" height="80" fill="none" stroke="#ff5a36" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M20 7a9 9 0 0 0-4.5-5M21.7 4.5 20 7l-2.4-.6"/></svg><b style="font-size:22px">Tournez votre téléphone</b><span style="color:var(--mute)">Le menu de vos applis s'utilise à la verticale.</span></div>
+<script>
+{const st=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,r=document.getElementById('rot');
+ const chk=()=>{const phone=Math.min(screen.width,screen.height)<500&&matchMedia('(pointer:coarse)').matches;r.hidden=!(phone&&st()&&innerWidth>innerHeight);if(!r.hidden)r.style.display='grid';else r.style.display='none'};
+ chk();addEventListener('resize',chk);addEventListener('orientationchange',()=>setTimeout(chk,300))}
+</script>
 </body>
 </html>
