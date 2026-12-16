@@ -6,4 +6,5 @@ Site personnel de Corentin, publié par GitHub Pages depuis la branche `main` (r
 - Ajouter une carte pour chaque nouveau site dans `index.html` (page d'accueil).
 - Noms de dossiers en minuscules, sans espaces ni accents.
 - Cadence vit dans son propre dépôt (`CorentinBzy/cadence`) et est servi à `/cadence/` : ne pas créer de dossier `cadence/` ici, il masquerait ce site.
+- Le site des votes des députés vit dans le dépôt `CorentinBzy/votes-deputes` (dossier `docs/`) et est servi à `/votes-deputes/` : même règle, pas de dossier `votes-deputes/` ici.
 - Fichier `.nojekyll` à garder : les fichiers sont servis tels quels.
