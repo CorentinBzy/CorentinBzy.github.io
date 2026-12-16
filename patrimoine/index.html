@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Patrimoine</title>
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" type="image/png" href="/icons/favicon.png">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0e11;--card:#17181d;--card2:#1e2027;--line:#2a2c34;--ink:#f3f3f5;--mute:#9a9ca6;--acc:#12a37f;--up:#2fc27a;--down:#f06464}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;font-variant-numeric:tabular-nums}
+body::before{content:"";position:fixed;inset:-20% -10% auto;height:60vh;background:radial-gradient(60% 60% at 20% 20%,#12a37f22,transparent 70%),radial-gradient(50% 55% at 85% 10%,#2f6fdb1c,transparent 70%);pointer-events:none}
+main{position:relative;max-width:720px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(110px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.top h1{flex:1;margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#ffffff0a;display:grid;place-items:center;color:var(--ink);text-decoration:none;padding:0}
+.ib svg{width:20px;height:20px}
+.ib:active{transform:scale(.94)}
+.hero small{color:var(--mute);font-weight:600;font-size:14px}
+.hero .big{font-size:clamp(36px,10vw,52px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin:2px 0 6px}
+.delta{font-weight:600;font-size:15px}
+.delta.up{color:var(--up)}.delta.down{color:var(--down)}.delta.flat{color:var(--mute)}
+.panel{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:18px}
+.panel h2{margin:0 0 12px;font-size:15px;font-weight:700;color:var(--mute);letter-spacing:.01em}
+.seg{display:flex;gap:4px;background:#ffffff08;border-radius:12px;padding:3px;margin-top:10px}
+.seg button{flex:1;border:0;background:none;padding:7px 0;border-radius:9px;font-size:14px;font-weight:600;color:var(--mute)}
+.seg button[aria-pressed=true]{background:#ffffff14;color:var(--ink)}
+#chart{position:relative;height:170px;touch-action:pan-y}
+#chart svg{width:100%;height:100%;display:block;overflow:visible}
+#tip{position:absolute;top:-6px;transform:translateX(-50%);background:#2a2c34;border:1px solid #3a3d47;border-radius:10px;padding:4px 9px;font-size:13px;white-space:nowrap;pointer-events:none}
+#tip b{display:block;font-size:14px}
+.empty-chart{height:170px;display:grid;place-items:center;color:var(--mute);font-size:14px;text-align:center}
+.alloc{display:flex;height:14px;gap:2px;border-radius:7px;overflow:hidden;margin-bottom:14px}
+.alloc i{display:block;height:100%}
+.legend{display:grid;gap:9px}
+.legend div{display:flex;align-items:center;gap:10px;font-size:15px}
+.legend .dot{width:10px;height:10px;border-radius:3px;flex:none}
+.legend .n{flex:1}
+.legend .p{color:var(--mute);width:48px;text-align:right}
+.legend .a{font-weight:600;text-align:right;min-width:92px}
+.group{margin-top:22px}
+.ghead{display:flex;align-items:baseline;gap:8px;margin:0 4px 8px}
+.ghead .dot{width:10px;height:10px;border-radius:3px;align-self:center}
+.ghead b{flex:1;font-size:16px}
+.ghead span{color:var(--mute);font-weight:600}
+.acc{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:13px 14px;margin-bottom:8px}
+.acc:active{transform:scale(.985)}
+.acc .t{flex:1}
+.acc .t b{display:block;font-weight:600}
+.acc .t span{display:block;color:var(--mute);font-size:13px}
+.acc .v{text-align:right;font-weight:700}
+.acc .v span{display:block;font-size:12px;font-weight:500;color:var(--mute)}
+.avatar{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;font-weight:700;font-size:15px;flex:none;color:#fff}
+.welcome{text-align:center;padding:30px 10px;color:var(--mute)}
+.welcome b{display:block;color:var(--ink);font-size:20px;margin-bottom:6px}
+.fab{white-space:nowrap;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom));border:0;background:var(--acc);color:#fff;font-weight:700;font-size:16px;padding:14px 24px;border-radius:30px;box-shadow:0 12px 30px -10px #12a37faa;display:flex;align-items:center;gap:8px}
+.fab:active{transform:translateX(-50%) scale(.96)}
+.hide .money{filter:blur(9px);user-select:none}
+dialog{border:1px solid var(--line);background:#16171c;color:var(--ink);border-radius:24px 24px 0 0;width:100%;max-width:560px;margin:auto auto 0;padding:20px calc(18px + env(safe-area-inset-right)) calc(20px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left));max-height:92vh;overflow:auto}
+@media(min-width:700px){dialog{border-radius:24px;margin:auto}}
+dialog::backdrop{background:#000000a8;backdrop-filter:blur(3px)}
+dialog h3{margin:0 0 16px;font-size:20px;display:flex;align-items:center;gap:10px}
+dialog h3 span{flex:1}
+label{display:block;color:var(--mute);font-size:13px;font-weight:600;margin:14px 0 6px}
+input,select{width:100%;font:inherit;font-size:17px;color:var(--ink);background:#0d0e11;border:1px solid var(--line);border-radius:12px;padding:12px}
+input:focus,select:focus{outline:2px solid var(--acc);outline-offset:1px}
+.bigin{font-size:28px;font-weight:700;text-align:center}
+.cats{display:flex;flex-wrap:wrap;gap:6px}
+.cats button{border:1px solid var(--line);background:#ffffff08;border-radius:20px;padding:7px 12px;font-size:14px;font-weight:600;color:var(--mute)}
+.cats button[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--c)}
+.row{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;border:0;border-radius:14px;padding:14px;font-weight:700;font-size:16px;background:#ffffff12}
+.btn.main{background:var(--acc);color:#fff}
+.btn.danger{background:none;color:var(--down);flex:none;padding:14px 6px}
+.hist{margin-top:18px;border-top:1px solid var(--line);padding-top:12px}
+.hist div{display:flex;justify-content:space-between;padding:6px 0;font-size:15px;color:var(--mute)}
+.hist div b{color:var(--ink);font-weight:600}
+.hist button{border:0;background:none;color:var(--mute);padding:0 0 0 10px;font-size:15px}
+.menu a,.menu button{display:block;width:100%;text-align:left;border:0;background:#ffffff08;border-radius:14px;padding:14px;margin-bottom:8px;font-weight:600;color:var(--ink);text-decoration:none}
+.menu small{display:block;color:var(--mute);font-weight:500;font-size:13px}
+.note{color:var(--mute);font-size:13px;margin-top:12px}
+#toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translate(-50%,-80px);background:#2a2c34;border:1px solid #3a3d47;padding:10px 16px;border-radius:14px;font-weight:600;transition:transform .25s ease;z-index:10}
+#toast.on{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.badge{font-style:normal;display:inline-block!important;font-size:11px;font-weight:700;letter-spacing:.03em;color:#2fc27a;background:#2fc27a1f;border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.status{color:var(--mute);font-size:13px;margin-top:6px;display:flex;align-items:center;gap:6px}
+.status.warn{color:#f2a33a}
+.status button{border:0;background:none;color:var(--acc);font-weight:700;padding:0;font-size:13px}
+#lock{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;place-content:center;justify-items:center;gap:14px;padding:24px;text-align:center}
+#lock[hidden]{display:none}
+#lock .logo{width:72px;height:72px;border-radius:20px;background:var(--acc);display:grid;place-items:center;box-shadow:0 14px 30px -12px #12a37faa}
+#lock h2{margin:4px 0 0;font-size:26px;letter-spacing:-.02em}
+#lock p{margin:0;color:var(--mute);max-width:300px}
+#lock form{width:min(320px,86vw);display:grid;gap:10px;margin-top:6px}
+#lock input{text-align:center;font-size:20px}
+#lock .err{color:var(--down);font-weight:600;min-height:22px}
+.linkbtn{border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;padding:6px}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:12px 14px;border-radius:14px;background:#ffffff08;font-weight:600}
+.sw input{width:22px;height:22px;accent-color:var(--acc);flex:none}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.info{margin-top:12px;padding:12px 14px;border-radius:14px;background:#12a37f1a;color:#bfeee0;font-size:14px}
+.conn{background:#ffffff08;border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.conn b{display:block}
+.conn span{color:var(--mute);font-size:13px}
+.conn span.bad{color:#f2a33a}
+.conn .acts{display:flex;gap:14px;margin-top:8px}
+.conn .acts button{border:0;background:none;padding:0;color:var(--acc);font-weight:700;font-size:14px}
+.conn .acts button.rm{color:var(--down)}
+.banks{max-height:46vh;overflow:auto;margin-top:10px}
+.banks button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;border-bottom:1px solid var(--line);background:none;padding:10px 4px;font-weight:600}
+.banks img{width:30px;height:30px;border-radius:8px;background:#fff;object-fit:contain;flex:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spin svg{animation:spin 1s linear infinite}
+</style>
+</head>
+<body>
+<div id="lock">
+  <div class="logo"><svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></div>
+  <h2>Patrimoine</h2>
+  <p id="lockMsg">Entre ton mot de passe.</p>
+  <form id="fLock" autocomplete="off">
+    <input type="password" id="pw1" placeholder="Mot de passe" autocomplete="current-password">
+    <input type="password" id="pw2" placeholder="Confirme le mot de passe" autocomplete="new-password" hidden>
+    <button class="btn main" id="lockBtn">Déverrouiller</button>
+    <div class="err" id="lockErr"></div>
+  </form>
+  <a class="linkbtn" href="/">Retour au menu</a>
+  <button class="linkbtn" id="forgot" type="button">Mot de passe oublié ?</button>
+</div>
+
+<main id="app">
+  <div class="top">
+    <a class="ib" href="/" aria-label="Retour au menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></a>
+    <h1>Patrimoine</h1>
+    <button class="ib" id="bank" aria-label="Connexions bancaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg></button>
+    <button class="ib" id="eye" aria-label="Masquer les montants"></button>
+    <button class="ib" id="more" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.8"/><circle cx="12" cy="12" r="1.8"/><circle cx="19" cy="12" r="1.8"/></svg></button>
+  </div>
+
+  <section class="hero">
+    <small>Patrimoine net</small>
+    <div class="big money" id="total">0 €</div>
+    <div class="delta flat" id="delta"></div>
+    <div class="status" id="status" hidden></div>
+  </section>
+
+  <section class="panel">
+    <div id="chart"></div>
+    <div class="seg" id="period">
+      <button data-d="30">1 M</button><button data-d="182">6 M</button><button data-d="365" aria-pressed="true">1 an</button><button data-d="0">Tout</button>
+    </div>
+  </section>
+
+  <section class="panel" id="allocPanel">
+    <h2>Répartition</h2>
+    <div class="alloc" id="alloc"></div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <div id="groups"></div>
+</main>
+
+<button class="fab" id="add"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>Ajouter un compte</button>
+
+<dialog id="dlgAcc"><form method="dialog" id="fAcc">
+  <h3><span id="accTitle">Nouveau compte</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <div id="balBlock">
+    <label for="iBal">Solde actuel (€)</label>
+    <input id="iBal" class="bigin money" inputmode="decimal" autocomplete="off" placeholder="0">
+    <label for="iDate">Date</label>
+    <input id="iDate" type="date">
+  </div>
+  <div class="info" id="autoInfo" hidden></div>
+  <label for="iName">Nom du compte</label>
+  <input id="iName" placeholder="ex. Livret A" autocomplete="off">
+  <label for="iInst">Établissement</label>
+  <input id="iInst" placeholder="ex. BNP Paribas" autocomplete="off">
+  <label>Catégorie</label>
+  <div class="cats" id="cats"></div>
+  <div id="loanBlock" hidden>
+    <label class="sw" for="iLoan">Calcul automatique du capital restant<input type="checkbox" id="iLoan"></label>
+    <div id="loanFields" hidden>
+      <div class="grid2">
+        <div><label for="lP">Montant emprunté (€)</label><input id="lP" inputmode="decimal" placeholder="15 000"></div>
+        <div><label for="lR">Taux annuel (%)</label><input id="lR" inputmode="decimal" placeholder="3,5"></div>
+        <div><label for="lN">Durée (mois)</label><input id="lN" inputmode="numeric" placeholder="60"></div>
+        <div><label for="lD">1re mensualité</label><input id="lD" type="date"></div>
+      </div>
+      <div class="info" id="loanInfo">Remplis les 4 champs : le capital restant dû se calculera tout seul chaque mois.</div>
+    </div>
+  </div>
+  <div class="row"><button type="button" class="btn danger" id="del" hidden>Supprimer</button><button class="btn main" id="save" value="ok">Enregistrer</button></div>
+  <div class="hist" id="hist" hidden></div>
+</form></dialog>
+
+<dialog id="dlgBank"><div class="menu">
+  <h3><span>Connexions bancaires</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <div id="bankBody"></div>
+</div></dialog>
+
+<dialog id="dlgMenu"><div class="menu">
+  <h3><span>Réglages</span><button type="button" class="ib" data-close aria-label="Fermer">✕</button></h3>
+  <button id="lockNow">Verrouiller maintenant</button>
+  <button id="chpw">Changer le mot de passe</button>
+  <button id="exp">Exporter une sauvegarde<small>Fichier chiffré avec ton mot de passe, à garder dans Fichiers ou iCloud.</small></button>
+  <button id="imp">Importer une sauvegarde<small>Remplace les données actuelles. Il faudra le mot de passe de la sauvegarde.</small></button>
+  <input type="file" id="file" accept=".json,application/json" hidden>
+  <p class="note">Tes données sont chiffrées et restent uniquement sur cet appareil. Rien n'est publié sur GitHub.</p>
+</div></dialog>
+
+<div id="toast"></div>
+
+<script>
+{
+const CATS=[
+ {id:'courant',n:'Comptes courants',c:'#338ced'},
+ {id:'livret',n:'Livrets',c:'#00a888'},
+ {id:'bourse',n:'Bourse (PEA, CTO)',c:'#e76624'},
+ {id:'av',n:'Assurance-vie',c:'#9887ef'},
+ {id:'retraite',n:'Épargne retraite',c:'#e24d8b'},
+ {id:'crypto',n:'Crypto',c:'#d28e05'},
+ {id:'immo',n:'Immobilier',c:'#0aac23'},
+ {id:'autre',n:'Autres',c:'#eb6263'},
+ {id:'dette',n:'Crédits et dettes',c:'#6b6e79'}
+];
+const cat=id=>CATS.find(c=>c.id===id)||CATS[7];
+const ENC='patrimoine.enc',OLD='patrimoine.v1',LOCK_AFTER=120e3;
+let S=null,KEY=null,SALT=null,saving=Promise.resolve();
+const $=id=>document.getElementById(id);
+const iso=x=>{const d=new Date(x);d.setMinutes(d.getMinutes()-d.getTimezoneOffset());return d.toISOString().slice(0,10)};
+const today=()=>iso(Date.now());
+const fmt=(v,dec)=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:dec?2:0,minimumFractionDigits:dec?2:0}).format(v);
+const fdate=d=>new Date(d+'T12:00').toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+const parse=s=>{s=String(s).replace(/[\s €%]/g,'').replace(',','.');const v=parseFloat(s);return isFinite(v)?v:NaN};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),2200)}
+
+// ---------- Chiffrement (mot de passe) ----------
+const b64=buf=>{const a=new Uint8Array(buf);let s='';for(let i=0;i<a.length;i+=8192)s+=String.fromCharCode.apply(null,a.subarray(i,i+8192));return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function derive(pw,salt){const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function seal(){const iv=crypto.getRandomValues(new Uint8Array(12));
+  const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},KEY,new TextEncoder().encode(JSON.stringify(S)));
+  return{app:'patrimoine',v:1,salt:b64(SALT),iv:b64(iv),ct:b64(ct)}}
+async function unseal(blob,pw){const salt=unb64(blob.salt),k=await derive(pw,salt);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(blob.iv)},k,unb64(blob.ct));KEY=k;SALT=salt;return JSON.parse(new TextDecoder().decode(pt))}
+function save(){if(!S||!KEY)return saving;const snap=S;saving=saving.then(async()=>{if(S===snap)localStorage.setItem(ENC,JSON.stringify(await seal()))}).catch(()=>{});return saving}
+const stored=()=>{try{return JSON.parse(localStorage.getItem(ENC))}catch(e){return null}};
+function fresh(){let old=null;try{old=JSON.parse(localStorage.getItem(OLD))}catch(e){}return Object.assign({accounts:[],hide:false,period:365,conns:[]},old&&Array.isArray(old.accounts)?old:{})}
+function norm(){S.accounts=S.accounts||[];S.conns=S.conns||[];if(S.period==null)S.period=365}
+
+function showLock(){
+  S=null;KEY=null;$('lock').hidden=false;$('app').inert=true;document.querySelectorAll('dialog[open]').forEach(d=>d.close());
+  const first=!stored();$('pw2').hidden=!first;$('forgot').hidden=first;
+  $('lockMsg').textContent=first?'Choisis un mot de passe pour protéger tes données. Il te sera demandé à chaque ouverture.':'Entre ton mot de passe.';
+  $('lockBtn').textContent=first?'Créer le mot de passe':'Déverrouiller';
+  $('pw1').autocomplete=first?'new-password':'current-password';
+  $('pw1').value=$('pw2').value='';$('lockErr').textContent='';
+  setTimeout(()=>$('pw1').focus(),80);
+}
+$('fLock').onsubmit=async e=>{
+  e.preventDefault();const pw=$('pw1').value,blob=stored();$('lockErr').textContent='';
+  if(!blob){
+    if(pw.length<4){$('lockErr').textContent='Au moins 4 caractères';return}
+    if(pw!==$('pw2').value){$('lockErr').textContent='Les deux mots de passe sont différents';return}
+    $('lockBtn').disabled=true;SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await derive(pw,SALT);S=fresh();norm();await save();localStorage.removeItem(OLD);
+  }else{
+    $('lockBtn').disabled=true;$('lockBtn').textContent='…';
+    try{S=await unseal(blob,pw);norm()}catch(_){$('lockBtn').disabled=false;$('lockBtn').textContent='Déverrouiller';$('lockErr').textContent='Mot de passe incorrect';$('pw1').select();return}
+  }
+  $('lockBtn').disabled=false;$('lock').hidden=true;$('app').inert=false;$('pw1').value=$('pw2').value='';
+  render();afterUnlock();
+};
+$('forgot').onclick=()=>{
+  if(!confirm('Sans le mot de passe, tes données ne peuvent pas être récupérées.\n\nTout effacer et recommencer ? (Tu pourras ensuite importer une sauvegarde.)'))return;
+  localStorage.removeItem(ENC);showLock();
+};
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden){hiddenAt=Date.now();return}
+  if(S&&Date.now()-hiddenAt>LOCK_AFTER)showLock();else if(S)checkPending();
+});
+
+// ---------- Valeurs ----------
+function loanCRD(L,d){
+  const P=L.p,n=L.n,r=L.r/100/12;if(!(P>0&&n>0&&L.d))return null;
+    const a=new Date(L.d+'T12:00'),b=new Date(d+'T12:00');
+  let k=(b.getFullYear()-a.getFullYear())*12+(b.getMonth()-a.getMonth())+(b.getDate()>=a.getDate()?1:0);
+  k=Math.max(0,Math.min(n,k));if(k>=n)return 0;
+  if(!r)return P-P/n*k;
+  const M=P*r/(1-Math.pow(1+r,-n));return Math.max(0,P*Math.pow(1+r,k)-M*(Math.pow(1+r,k)-1)/r);
+}
+const monthly=L=>{const r=L.r/100/12;return r?L.p*r/(1-Math.pow(1+r,-L.n)):L.p/L.n};
+// avant sa première valeur connue, un compte garde cette première valeur (évite les faux bonds quand on ajoute un compte)
+const valAt=(a,d)=>{if(a.loan){const v=loanCRD(a.loan,d);return v==null?a.loan.p:v}if(!a.hist.length)return null;let v=a.hist[0].v;for(const h of a.hist){if(h.d<=d)v=h.v;else break}return v};
+const last=a=>valAt(a,today())??0;
+const sign=a=>a.cat==='dette'?-1:1;
+function totalAt(d){let t=0;for(const a of S.accounts){const v=valAt(a,d);if(v!=null)t+=sign(a)*v}return t}
+const net=()=>S.accounts.reduce((t,a)=>t+sign(a)*last(a),0);
+const shift=(d,n)=>iso(new Date(d+'T12:00').getTime()+n*864e5);
+function dates(){const s=new Set(),t=today();
+  S.accounts.forEach(a=>{a.hist.forEach(h=>s.add(h.d));
+    if(a.loan&&a.loan.d&&a.loan.n){const x=new Date(a.loan.d+'T12:00');x.setMonth(x.getMonth()-1);for(let i=0;i<=a.loan.n;i++){const d=iso(x);if(d>t)break;s.add(d);x.setMonth(x.getMonth()+1)}}});
+  return[...s].sort()}
+
+// ---------- Affichage ----------
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+const EYEOFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.1M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.9 0 3.6-.6 5-1.4M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+const PERIODS={30:'1 mois',182:'6 mois',365:'1 an',0:'depuis le début'};
+function render(){
+  if(!S)return;
+  document.body.classList.toggle('hide',!!S.hide);
+  $('eye').innerHTML=S.hide?EYEOFF:EYE;$('eye').setAttribute('aria-label',S.hide?'Afficher les montants':'Masquer les montants');
+  const t=net();$('total').textContent=fmt(t);
+  const p=S.period||0,ds=dates();let ref=null;
+  if(ds.length){const from=p?shift(today(),-p):ds[0];ref=totalAt(from>ds[0]?from:ds[0])}
+  const dl=$('delta');
+  if(ref==null||ds.length<2){dl.className='delta flat';dl.textContent=S.accounts.length?'Mets à jour tes soldes pour voir l’évolution':''}
+  else{const dv=t-ref,pc=ref?dv/Math.abs(ref)*100:0;dl.className='delta money '+(dv>0.5?'up':dv<-0.5?'down':'flat');
+    dl.textContent=(dv>=0?'+':'−')+fmt(Math.abs(dv))+' ('+(dv>=0?'+':'−')+Math.abs(pc).toFixed(1).replace('.',',')+' %) · '+PERIODS[p]}
+  document.querySelectorAll('#period button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.d===p));
+  renderStatus();drawChart();drawAlloc();drawGroups();
+}
+function renderStatus(){
+  const st=$('status');if(!S.conns.length){st.hidden=true;return}
+  st.hidden=false;const bad=S.conns.filter(c=>c.expired||c.until<Date.now()),soon=S.conns.filter(c=>!c.expired&&c.until>Date.now()&&c.until-Date.now()<7*864e5);
+  if(syncing){st.className='status';st.textContent='Synchronisation…';return}
+  if(bad.length){st.className='status warn';st.innerHTML=`${esc(bad.map(c=>c.bank).join(', '))} : connexion à renouveler <button id="stFix">Reconnecter</button>`;$('stFix').onclick=openBank;return}
+  st.className='status'+(soon.length?' warn':'');
+  st.innerHTML=(S.lastSync?'Synchronisé '+relTime(S.lastSync):'Pas encore synchronisé')+(soon.length?' · '+esc(soon[0].bank)+' expire bientôt':'')+' <button id="stSync">Actualiser</button>';
+  $('stSync').onclick=()=>syncAll(true);
+}
+const relTime=t=>{const m=(Date.now()-t)/6e4;if(m<1)return'à l’instant';if(m<60)return'il y a '+Math.round(m)+' min';const d=new Date(t);
+  return(iso(t)===today()?'à ':'le '+d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à ')+d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})};
+
+function drawChart(){
+  const box=$('chart');const ds=dates();
+  if(ds.length<2){box.innerHTML='<div class="empty-chart">La courbe apparaîtra dès que tu auras<br>des soldes à deux dates différentes.</div>';return}
+  const p=S.period||0,end=today()>ds[ds.length-1]?today():ds[ds.length-1];
+  let from=p?shift(end,-p):ds[0];if(from<ds[0])from=ds[0];
+  const pts=[from,...ds.filter(d=>d>from&&d<end),end].map(d=>({d,v:totalAt(d)}));
+  const W=box.clientWidth||320,H=170,pt=26,pb=6;
+  const t0=+new Date(pts[0].d),t1=+new Date(pts[pts.length-1].d)||t0+1;
+  let lo=Math.min(...pts.map(q=>q.v)),hi=Math.max(...pts.map(q=>q.v));if(hi-lo<1){hi+=1;lo-=1}
+  const pad=(hi-lo)*.12;lo-=pad;hi+=pad;
+  const X=d=>(+new Date(d)-t0)/(t1-t0||1)*W,Y=v=>pt+(1-(v-lo)/(hi-lo))*(H-pt-pb);
+  const path=pts.map((q,i)=>(i?'L':'M')+X(q.d).toFixed(1)+','+Y(q.v).toFixed(1)).join('');
+  const up=pts[pts.length-1].v>=pts[0].v,col=up?'#2fc27a':'#f06464';
+  box.innerHTML=`<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Évolution du patrimoine net">
+   <defs><linearGradient id="gf" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".22"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+   <path d="${path}V${H}H0Z" fill="url(#gf)"/>
+   <path d="${path}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+   <line id="cx" y1="${pt-4}" y2="${H}" stroke="#ffffff40" stroke-width="1" visibility="hidden"/>
+   <circle id="cd" r="5" fill="${col}" stroke="#17181d" stroke-width="2" visibility="hidden"/>
+  </svg><div id="tip" hidden></div>`;
+  const svg=box.querySelector('svg'),cx=$('cx'),cd=$('cd'),tip=$('tip');
+  const move=e=>{const r=svg.getBoundingClientRect(),px=Math.max(0,Math.min(W,(e.clientX-r.left)/r.width*W));
+    const tt=t0+px/W*(t1-t0);let q=pts[0];for(const k of pts){if(+new Date(k.d)<=tt)q=k}
+    const qx=X(q.d);cx.setAttribute('x1',qx);cx.setAttribute('x2',qx);cd.setAttribute('cx',qx);cd.setAttribute('cy',Y(q.v));
+    cx.setAttribute('visibility','visible');cd.setAttribute('visibility','visible');
+    tip.hidden=false;tip.innerHTML=`<b class="money">${fmt(q.v)}</b>${fdate(q.d)}`;
+    tip.style.left=Math.max(60,Math.min(r.width-60,qx/W*r.width))+'px'};
+  const out=()=>{cx.setAttribute('visibility','hidden');cd.setAttribute('visibility','hidden');tip.hidden=true};
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);svg.addEventListener('pointerleave',out);svg.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')setTimeout(out,1200)});
+}
+function drawAlloc(){
+  const sums=CATS.filter(c=>c.id!=='dette').map(c=>({c,v:S.accounts.filter(a=>a.cat===c.id).reduce((t,a)=>t+Math.max(0,last(a)),0)})).filter(x=>x.v>0);
+  const tot=sums.reduce((t,x)=>t+x.v,0);
+  $('allocPanel').hidden=!tot;if(!tot)return;
+  $('alloc').innerHTML=sums.map(x=>`<i style="flex:${x.v};background:${x.c.c}" title="${x.c.n}"></i>`).join('');
+  $('legend').innerHTML=sums.sort((a,b)=>b.v-a.v).map(x=>`<div><i class="dot" style="background:${x.c.c}"></i><span class="n">${x.c.n}</span><span class="p">${Math.round(x.v/tot*100)} %</span><span class="a money">${fmt(x.v)}</span></div>`).join('');
+}
+function drawGroups(){
+  const g=$('groups');
+  if(!S.accounts.length){g.innerHTML='<div class="welcome"><b>Bienvenue 👋</b>Ajoute tes comptes, livrets, placements et crédits,<br>ou connecte ta banque avec le bouton <b style="display:inline;font-size:inherit">⟳</b> en haut.<br>Il n’y a aucune limite de nombre.</div>';return}
+  g.innerHTML=CATS.map(c=>{const list=S.accounts.filter(a=>a.cat===c.id);if(!list.length)return'';
+    const sum=list.reduce((t,a)=>t+last(a),0),neg=c.id==='dette'?'−':'';
+    return`<div class="group"><div class="ghead"><i class="dot" style="background:${c.c}"></i><b>${c.n}</b><span class="money">${neg}${fmt(sum)}</span></div>`+
+    list.slice().sort((a,b)=>last(b)-last(a)).map(a=>{const h=a.hist[a.hist.length-1];
+      const sub=a.loan?'calcul auto':a.link?(h?'synchro '+fdate(h.d):'synchro'):(h?'màj '+fdate(h.d):'');
+      return`<button class="acc" data-id="${a.id}"><span class="avatar" style="background:${c.c}">${esc((a.inst||a.name).trim().charAt(0).toUpperCase())}</span><span class="t"><b>${esc(a.name)}${a.link?'<small class="badge">AUTO</small>':''}</b><span>${esc(a.inst||c.n)}</span></span><span class="v money">${neg}${fmt(last(a),true)}<span>${sub}</span></span></button>`}).join('')+'</div>'}).join('');
+}
+
+// ---------- Fenêtre compte ----------
+let cur=null,curCat='courant';
+function catChips(){$('cats').innerHTML=CATS.map(c=>`<button type="button" data-c="${c.id}" style="--c:${c.c}" aria-pressed="${c.id===curCat}">${c.n}</button>`).join('');
+  $('loanBlock').hidden=curCat!=='dette';syncLoanUI()}
+function syncLoanUI(){const on=curCat==='dette'&&$('iLoan').checked;$('loanFields').hidden=!on;$('balBlock').hidden=on;
+  if(on){const L=readLoan();$('loanInfo').innerHTML=L?`Mensualité ≈ <b class="money">${fmt(monthly(L),true)}</b> · reste dû aujourd’hui <b class="money">${fmt(loanCRD(L,today())??L.p,true)}</b>`:'Remplis les 4 champs : le capital restant dû se calculera tout seul chaque mois.'}}
+function readLoan(){const p=parse($('lP').value),r=parse($('lR').value||'0'),n=Math.round(parse($('lN').value)),d=$('lD').value;return p>0&&n>0&&r>=0&&d?{p,r,n,d}:null}
+$('cats').onclick=e=>{const b=e.target.closest('button');if(!b)return;curCat=b.dataset.c;catChips()};
+$('iLoan').onchange=syncLoanUI;['lP','lR','lN','lD'].forEach(id=>$(id).oninput=syncLoanUI);
+function openAcc(id){
+  cur=id?S.accounts.find(a=>a.id===id):null;
+  curCat=cur?cur.cat:'courant';
+  $('iLoan').checked=!!(cur&&cur.loan);const L=cur&&cur.loan||{};
+  $('lP').value=L.p?String(L.p).replace('.',','):'';$('lR').value=L.r!=null?String(L.r).replace('.',','):'';$('lN').value=L.n||'';$('lD').value=L.d||'';
+  catChips();
+  $('accTitle').textContent=cur?cur.name:'Nouveau compte';
+  $('iName').value=cur?cur.name:'';$('iInst').value=cur?cur.inst||'':'';
+  $('iBal').value=cur&&!cur.loan?String(Math.round(last(cur)*100)/100).replace('.',','):'';$('iDate').value=today();
+  const ai=$('autoInfo');ai.hidden=!(cur&&cur.link);if(cur&&cur.link)ai.textContent='Ce compte se met à jour tout seul depuis '+(cur.inst||'ta banque')+'. Tu peux quand même corriger le solde ici.';
+  $('del').hidden=!cur;$('save').textContent=cur?'Enregistrer':'Ajouter';
+  const h=$('hist');h.hidden=!cur||cur.loan||!cur.hist.length;
+  if(cur&&!cur.loan)h.innerHTML='<label style="margin-top:0">Historique</label>'+cur.hist.slice().reverse().map(x=>`<div><span>${fdate(x.d)}</span><span><b class="money">${fmt(x.v,true)}</b><button type="button" data-rm="${x.d}" aria-label="Supprimer cette valeur">✕</button></span></div>`).join('');
+  const bb=$('balBlock');if(cur)$('fAcc').insertBefore(bb,$('accTitle').parentNode.nextSibling);else $('cats').after(bb);
+  $('dlgAcc').showModal();
+}
+$('hist').onclick=e=>{const b=e.target.closest('[data-rm]');if(!b||!cur)return;cur.hist=cur.hist.filter(x=>x.d!==b.dataset.rm);save();render();openAcc(cur.id)};
+function addHist(a,d,v){const ex=a.hist.find(x=>x.d===d);if(ex){ex.v=v;return}const prev=valAt(a,d);if(prev==null||Math.abs(v-prev)>0.004){a.hist.push({d,v});a.hist.sort((x,y)=>x.d<y.d?-1:1)}}
+$('fAcc').addEventListener('submit',e=>{
+  const name=$('iName').value.trim();if(!name){e.preventDefault();toast('Donne un nom au compte');$('iName').focus();return}
+  const isLoan=curCat==='dette'&&$('iLoan').checked;let L=null,v=0;
+  if(isLoan){L=readLoan();if(!L){e.preventDefault();toast('Complète les infos du prêt');return}}
+  else{const raw=$('iBal').value.trim();v=raw===''?(cur?last(cur):0):parse(raw);if(isNaN(v)){e.preventDefault();toast('Montant invalide');$('iBal').focus();return}}
+  const a=cur||{id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),hist:[]};
+  a.name=name;a.inst=$('iInst').value.trim();a.cat=curCat;
+  if(isLoan)a.loan=L;else{delete a.loan;addHist(a,$('iDate').value||today(),curCat==='dette'?Math.abs(v):v)}
+  if(!cur)S.accounts.push(a);
+  save();render();toast(cur?'Enregistré':'Compte ajouté');
+});
+$('del').onclick=()=>{if(!cur)return;if(!confirm('Supprimer « '+cur.name+' » et tout son historique ?'))return;S.accounts=S.accounts.filter(a=>a!==cur);save();render();$('dlgAcc').close();toast('Compte supprimé')};
+$('groups').onclick=e=>{const b=e.target.closest('.acc');if(b)openAcc(b.dataset.id)};
+$('add').onclick=()=>openAcc(null);
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('dialog').close());
+document.querySelectorAll('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d)d.close()}));
+$('eye').onclick=()=>{S.hide=!S.hide;save();render()};
+$('period').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.period=+b.dataset.d;save();render()};
+
+// ---------- Réglages ----------
+$('more').onclick=()=>$('dlgMenu').showModal();
+$('lockNow').onclick=()=>showLock();
+$('chpw').onclick=async()=>{const a=prompt('Nouveau mot de passe (au moins 4 caractères) :');if(a==null)return;if(a.length<4){toast('Trop court');return}
+  if(prompt('Confirme le nouveau mot de passe :')!==a){toast('Les deux ne correspondent pas');return}
+  SALT=crypto.getRandomValues(new Uint8Array(16));KEY=await derive(a,SALT);await save();$('dlgMenu').close();toast('Mot de passe changé')};
+$('exp').onclick=async()=>{await save();const blob=new Blob([localStorage.getItem(ENC)],{type:'application/json'});
+  const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download='patrimoine-'+today()+'.json';document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)};
+$('imp').onclick=()=>$('file').click();
+$('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;let d;try{d=JSON.parse(await f.text())}catch(_){toast('Fichier non reconnu');return}
+  if(!(d&&d.ct&&d.salt&&d.iv)){toast('Fichier non reconnu');return}
+  if(!confirm('Remplacer toutes tes données par cette sauvegarde ?\nL’appli va se verrouiller : entre ensuite le mot de passe de la sauvegarde.'))return;
+  await saving;localStorage.setItem(ENC,JSON.stringify(d));showLock();toast('Sauvegarde importée')};
+
+// ---------- Synchro bancaire (Enable Banking via le relais) ----------
+let syncing=false,banksCache=null,pollT=0;
+async function relay(method,path,body){
+  if(!S.relay)throw new Error('Relais non configuré');
+  const r=await fetch(S.relay.url.replace(/\/$/,'')+path,{method,headers:{'X-App-Token':S.relay.token,...(body?{'Content-Type':'application/json'}:{})},body:body?JSON.stringify(body):undefined});
+  let data=null;try{data=await r.json()}catch(_){}
+  if(!r.ok){const err=new Error((data&&(data.message||data.error))||('Erreur '+r.status));err.status=r.status;err.data=data;throw err}
+  return data;
+}
+function openBank(){renderBank();$('dlgBank').showModal()}
+$('bank').onclick=openBank;
+function renderBank(view){
+  const B=$('bankBody');
+  if(!S.relay||view==='relay'){
+    B.innerHTML=`<p class="note" style="margin-top:0">Pour la synchro automatique, l’appli passe par ton relais privé (Cloudflare) relié à Enable Banking. Colle ici l’adresse du relais et son jeton.</p>
+      <label for="rU">Adresse du relais</label><input id="rU" placeholder="https://patrimoine-relais….workers.dev" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(S.relay?.url||'')}">
+      <label for="rT">Jeton</label><input id="rT" type="password" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(S.relay?.token||'')}">
+      <div class="row"><button class="btn main" id="rSave">Vérifier et enregistrer</button></div>`;
+    $('rSave').onclick=async()=>{const url=$('rU').value.trim(),token=$('rT').value.trim();if(!/^(https:\/\/|http:\/\/localhost)/.test(url)||!token){toast('Adresse ou jeton manquant');return}
+      const old=S.relay;S.relay={url,token};$('rSave').textContent='Vérification…';
+      try{await relay('GET','/ping');await save();toast('Relais connecté');renderBank()}
+      catch(e){S.relay=old;$('rSave').textContent='Vérifier et enregistrer';toast(e.status===401?'Jeton refusé':e.status===500?'Relais : '+e.message:'Relais injoignable')}};
+    return;
+  }
+  if(view==='banks'){
+    B.innerHTML=`<input id="bq" placeholder="Rechercher ta banque (BNP, Revolut…)" autocomplete="off"><div class="banks" id="bl"><p class="note">Chargement de la liste…</p></div>
+      <div class="row"><button class="btn" id="bBack">Retour</button></div>`;
+    $('bBack').onclick=()=>renderBank();
+    const show=()=>{const q=$('bq').value.trim().toLowerCase();const l=(banksCache||[]).filter(b=>!q||b.name.toLowerCase().includes(q)).slice(0,80);
+      $('bl').innerHTML=l.length?l.map((b,i)=>`<button data-i="${banksCache.indexOf(b)}">${b.logo?`<img src="${esc(b.logo)}" alt="" loading="lazy">`:''}${esc(b.name)}</button>`).join(''):'<p class="note">Aucune banque trouvée.</p>'};
+    $('bq').oninput=show;
+    $('bl').onclick=e=>{const b=e.target.closest('[data-i]');if(b)startAuth(banksCache[+b.dataset.i])};
+    (banksCache?Promise.resolve():relay('GET','/aspsps?country=FR&psu_type=personal').then(d=>{banksCache=(d.aspsps||[]).sort((a,b)=>a.name.localeCompare(b.name,'fr'))}))
+      .then(show).catch(e=>{$('bl').innerHTML='<p class="note">Impossible de charger les banques : '+esc(e.message)+'</p>'});
+    return;
+  }
+  const conns=S.conns.map((c,i)=>{const bad=c.expired||c.until<Date.now();const n=S.accounts.filter(a=>a.link&&a.link.sid===c.sid).length;
+    return`<div class="conn"><b>${esc(c.bank)}</b><span class="${bad?'bad':''}">${bad?'Connexion expirée':'Valide jusqu’au '+new Date(c.until).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})} · ${n} compte${n>1?'s':''}</span>
+      <div class="acts"><button data-re="${i}">Reconnecter</button><button class="rm" data-rm="${i}">Retirer</button></div></div>`}).join('');
+  B.innerHTML=(S.pending?`<div class="info">Connexion à ${esc(S.pending.bank)} en cours… Si tu as validé chez ta banque, reviens ici : tes comptes vont apparaître. <button class="linkbtn" id="pCheck" style="color:#bfeee0">Vérifier</button> <button class="linkbtn" id="pCancel" style="color:#bfeee0">Annuler</button></div>`:'')+
+    (conns||'<p class="note" style="margin-top:0">Aucune banque connectée pour l’instant.</p>')+
+    `<button id="bAdd" style="margin-top:10px">＋ Connecter une banque<small>Tu valides la connexion sur le site ou l’appli de ta banque. Tes codes ne passent jamais par Patrimoine.</small></button>
+     ${S.conns.length?'<button id="bSync">Synchroniser maintenant</button>':''}
+     <button class="linkbtn" id="bRelay">Modifier le relais</button>`;
+  $('bAdd').onclick=()=>renderBank('banks');$('bRelay').onclick=()=>renderBank('relay');
+  if($('bSync'))$('bSync').onclick=()=>{syncAll(true);$('dlgBank').close()};
+  if($('pCheck'))$('pCheck').onclick=()=>checkPending(true);
+  if($('pCancel'))$('pCancel').onclick=()=>{delete S.pending;save();renderBank()};
+  B.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{const c=S.conns[+b.dataset.re];startAuth({name:c.bank,country:c.country||'FR',maximum_consent_validity:c.maxc})});
+  B.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{const c=S.conns[+b.dataset.rm];
+    if(!confirm('Retirer la connexion '+c.bank+' ?\nLes comptes restent dans l’appli mais ne se mettront plus à jour tout seuls.'))return;
+    relay('DELETE','/sessions/'+c.sid).catch(()=>{});S.conns=S.conns.filter(x=>x!==c);S.accounts.forEach(a=>{if(a.link&&a.link.sid===c.sid)delete a.link});save();render();renderBank()});
+}
+async function startAuth(aspsp){
+  try{
+    const max=Math.min(aspsp.maximum_consent_validity||7776000,180*86400);
+    const state=[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,'0')).join('');
+    const d=await relay('POST','/auth',{access:{valid_until:new Date(Date.now()+(max-3600)*1000).toISOString()},aspsp:{name:aspsp.name,country:aspsp.country||'FR'},state,psu_type:'personal',language:'fr'});
+    S.pending={state,bank:aspsp.name,country:aspsp.country||'FR',maxc:aspsp.maximum_consent_validity,at:Date.now()};await save();
+    location.href=d.url;
+  }catch(e){toast('Connexion impossible : '+e.message)}
+}
+const CAT_OF={CACC:'courant',TRAN:'courant',CASH:'courant',SVGS:'livret',MOMA:'livret',LOAN:'dette',CARD:'dette',MGLD:'dette'};
+async function checkPending(manual){
+  clearTimeout(pollT);if(!S||!S.pending)return;
+  const P=S.pending;
+  if(Date.now()-P.at>30*6e4){delete S.pending;save();if(manual)toast('Connexion expirée, recommence');renderBank();return}
+  let d;
+  try{d=await relay('GET','/result?state='+P.state)}
+  catch(e){if(e.status===404){if(manual)toast('Pas encore de réponse de la banque');if(!document.hidden)pollT=setTimeout(checkPending,4000);return}
+    delete S.pending;save();toast('La banque a refusé : '+e.message);if($('dlgBank').open)renderBank();return}
+  delete S.pending;
+  const sid=d.session_id,bank=(d.aspsp&&d.aspsp.name)||P.bank;
+  const until=d.access&&d.access.valid_until?+new Date(d.access.valid_until):Date.now()+90*864e5;
+  const oldSids=S.conns.filter(c=>c.bank===bank).map(c=>c.sid);
+  S.conns=S.conns.filter(c=>c.bank!==bank);S.conns.push({sid,bank,country:P.country,maxc:P.maxc,until});
+  let added=0;
+  for(const x of d.accounts||[]){
+    const iban=x.account_id&&(x.account_id.iban||(x.account_id.other&&x.account_id.other.identification))||'';
+    const hash=x.identification_hash||'';
+    let a=S.accounts.find(a=>a.link&&((hash&&a.link.hash===hash)||(iban&&a.link.iban===iban)));
+    if(!a){added++;a={id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),hist:[],
+      name:x.name||x.product||('Compte '+(iban?'…'+iban.slice(-4):'')),inst:bank,cat:CAT_OF[x.cash_account_type]||'courant'};S.accounts.push(a)}
+    a.link={uid:x.uid,sid,hash,iban,cur:x.currency||'EUR',type:x.cash_account_type};
+  }
+  S.accounts.forEach(a=>{if(a.link&&oldSids.includes(a.link.sid)&&a.link.sid!==sid)delete a.link});
+  await save();render();toast(bank+' connectée'+(added?' · '+added+' compte'+(added>1?'s':'')+' ajouté'+(added>1?'s':''):''));
+  if($('dlgBank').open)renderBank();
+  syncAll(true);
+}
+const PREF=['ITBD','CLBD','XPCD','ITAV','CLAV','OPBD','PRCD','INFO','OTHR'];
+async function syncAll(manual){
+  if(!S||!S.relay||syncing)return;
+  const linked=S.accounts.filter(a=>a.link&&S.conns.some(c=>c.sid===a.link.sid&&!c.expired&&c.until>Date.now()));
+  if(!linked.length){renderStatus();return}
+  syncing=true;$('bank').classList.add('spin');renderStatus();
+  let rates=null,errs=0;
+  for(const a of linked){
+    try{
+      const d=await relay('GET','/accounts/'+a.link.uid+'/balances');
+      const bs=(d.balances||[]).filter(b=>b.balance_amount);if(!bs.length)continue;
+      bs.sort((x,y)=>(PREF.indexOf(x.balance_type)+99)%99-(PREF.indexOf(y.balance_type)+99)%99);
+      let v=parseFloat(bs[0].balance_amount.amount),c=bs[0].balance_amount.currency||'EUR';
+      if(c!=='EUR'){if(!rates){try{rates=(await (await fetch('https://api.frankfurter.dev/v1/latest?base=EUR')).json()).rates}catch(_){rates={}}}if(!rates[c])continue;v=v/rates[c]}
+      if(a.cat==='dette')v=Math.abs(v);
+      addHist(a,today(),Math.round(v*100)/100);
+    }catch(e){errs++;if(e.status===401&&e.data&&e.data.error==='jeton'){toast('Jeton du relais refusé');break}
+      if([401,403,422].includes(e.status)||/expired|EXPIRED|revoked|not authorized/i.test(e.message)){const c=S.conns.find(c=>c.sid===a.link.sid);if(c)c.expired=true}}
+  }
+  syncing=false;$('bank').classList.remove('spin');
+  S.lastSync=Date.now();await save();render();
+  if(manual)toast(errs?'Synchro terminée avec '+errs+' erreur'+(errs>1?'s':''):'Comptes à jour');
+}
+function afterUnlock(){
+  if(S.pending)checkPending();
+  if(S.relay&&S.conns.length&&(!S.lastSync||Date.now()-S.lastSync>4*3600e3))syncAll(false);
+}
+addEventListener('resize',()=>S&&drawChart());
+showLock();
+}
+</script>
+</body>
+</html>
