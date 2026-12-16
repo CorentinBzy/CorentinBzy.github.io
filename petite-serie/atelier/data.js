@@ -48,7 +48,8 @@ const R = {
     m: ['Essais à l’eau bouillante réalisés sur la série', 'Consignes four, micro-ondes et lave-vaisselle indiquées', 'Anse ou prise testée avec un contenu chaud']
   },
   incendie: {
-    t: 'Incendie pendant la combustion', q: 'La flamme peut-elle devenir trop haute, ou le contenant casser ou surchauffer ?', ref: 'Norme EN 15493 (sécurité au feu des bougies)',
+    t: 'Incendie pendant la combustion', q: 'La flamme peut-elle devenir trop haute, ou le contenant casser ou surchauffer ?', ref: 'Normes NF EN 15493 (sécurité au feu) et NF EN 15494 (étiquettes de sécurité)',
+    i: 'La norme NF EN 15494 prévoit aussi des pictogrammes de sécurité sur les bougies. L’étiquette produite ici ne les contient pas : ajoutez-les à la vôtre.',
     m: ['Mèche choisie selon le diamètre, après essais de combustion complets', 'Contenant prévu pour les bougies, testé jusqu’à la fin de la combustion', 'Relevés des essais (durée, hauteur de flamme) conservés au dossier']
   },
   clp: {
@@ -58,7 +59,8 @@ const R = {
   },
   imite: {
     t: 'Ressemblance avec un aliment', q: 'La création imite-t-elle un gâteau, un bonbon ou un fruit ?',
-    m: ['Forme modifiée pour éviter la confusion', 'Création qui n’imite pas un aliment']
+    m: ['Forme modifiée pour éviter la confusion', 'Création qui n’imite pas un aliment'],
+    i: 'Un objet qui ressemble à un aliment peut être porté à la bouche, surtout par un enfant. La DGCCRF a déjà contrôlé de petits fabricants de bougies et de fondants sur ce point. Un avertissement seul ne suffit pas.'
   },
   teinture: {
     t: 'Teintures et substances sur la peau', q: 'Le tissu, le fil ou la teinture touche-t-il la peau ?', ref: 'Règlement REACH, annexe XVII, entrée 43 (colorants azoïques)',
@@ -90,7 +92,7 @@ const METIERS = {
   },
   bougie: {
     n: 'Bougie', pl: 'Bougies', ex: 'Bougie en cire de colza, 180 g', r: ['incendie', 'clp', 'thermique', 'imite', 'petites'],
-    a: ['Ne jamais laisser une bougie allumée sans surveillance.', 'Tenir hors de portée des enfants et des animaux.', 'Laisser au moins 10 cm entre deux bougies allumées.', 'Ne pas faire brûler près d’un objet qui peut prendre feu.', 'Couper la mèche à 5 mm avant chaque allumage.']
+    a: ['Ne jamais laisser une bougie allumée sans surveillance.', 'Tenir hors de portée des enfants et des animaux.', 'Laisser au moins 10 cm entre deux bougies allumées.', 'Ne pas faire brûler près d’un objet qui peut prendre feu.', 'Couper la mèche à 5 mm avant chaque allumage.', 'Ne jamais éteindre la bougie avec un liquide.']
   },
   textile: {
     n: 'Textile', pl: 'Textile et couture', ex: 'Écharpe en laine mérinos', r: ['teinture', 'petites', 'cordons', 'etranglement', 'feu', 'sachet'],
