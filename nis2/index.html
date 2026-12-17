@@ -188,7 +188,7 @@ function calc(d){
   const why=t==='l'?(d.eff>=250?'Avec '+fr(d.eff)+' salariés (250 ou plus), c\'est une grande entreprise.':'Avec plus de 50 M€ de chiffre d\'affaires et plus de 43 M€ de bilan, c\'est une grande entreprise.')
     :t==='m'?(d.eff>=50?'Avec '+fr(d.eff)+' salariés (50 ou plus), c\'est une entreprise moyenne.':'Avec plus de 10 M€ de chiffre d\'affaires et plus de 10 M€ de bilan, c\'est une entreprise moyenne.')
     :'Avec moins de 50 salariés et sans dépasser à la fois 10 M€ de chiffre d\'affaires et 10 M€ de bilan, c\'est une petite entreprise.';
-  const nb=d.bilan==null&&d.eff<250?' (bilan non renseigné : on a supposé qu\'il était du même ordre que le chiffre d\'affaires)':'';
+  const nb=d.bilan==null&&(d.eff<50||(d.eff<250&&d.ca>50))?' (bilan non renseigné : on a supposé qu\'il était du même ordre que le chiffre d\'affaires)':'';
   if(d.num==='telco')return t==='s'?{...IMP,pourquoi:'Les opérateurs de communications ouvertes au public sont visés quelle que soit leur taille. '+why+nb}:{...ESS,pourquoi:'Les opérateurs de communications ouvertes au public de taille moyenne ou plus sont essentiels. '+why+nb};
   if(d.num==='conf')return t==='l'?{...ESS,pourquoi:'Les services de confiance sont visés quelle que soit leur taille. '+why+nb}:{...IMP,pourquoi:'Les services de confiance sont visés quelle que soit leur taille. '+why+nb};
   if(t==='s')return {...NON,texte:'Elle est trop petite pour entrer dans le champ de NIS 2. L\'État peut toutefois la désigner si elle est le seul fournisseur d\'un service essentiel.',pourquoi:'Son secteur est visé, mais '+why.charAt(0).toLowerCase()+why.slice(1)+nb};
