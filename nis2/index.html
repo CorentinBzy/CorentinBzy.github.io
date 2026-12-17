@@ -16,6 +16,7 @@
 :root{color-scheme:dark;--bg:#0d0e11;--card:#17181d;--card2:#1e2027;--line:#2a2c34;--ink:#f3f3f5;--mute:#9a9ca6;--acc:#7a5cff;--ess:#f06464;--imp:#f5a524;--no:#2fc27a}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
+html{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 body::before{content:"";position:fixed;inset:-20% -10% auto;height:60vh;background:radial-gradient(60% 60% at 20% 20%,#7a5cff26,transparent 70%),radial-gradient(50% 55% at 85% 10%,#2f6fdb1c,transparent 70%);pointer-events:none}
 main{position:relative;max-width:680px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
@@ -111,12 +112,13 @@ a{color:#b6a6ff}
  .wait svg{width:28px;height:28px}
  .wait:has(+ #app:not(:empty)){display:none}
  .res{padding:18px 20px}
- .res h2{font-size:26px;margin:10px 0 6px}
+ .res h2{font-size:24px;margin:8px 0 4px}
  .res p{margin-bottom:6px;font-size:15px}
- .res ul{font-size:14.5px;margin:0}
- .res li{margin:3px 0}
+ .res ul{font-size:13.5px;margin:0;display:grid;grid-template-columns:1fr 1fr;column-gap:22px}
+ .res li{margin:2px 0}
  .why{margin-top:10px;padding:10px 14px;font-size:14px}
- .info{margin-top:18px;gap:10px}
+ .info{margin-top:14px;gap:8px}
+ .info h3{margin-top:2px}
  .card{padding:14px 16px}
  .chiffre .new{font-size:28px}
  .note{margin-top:14px;text-align:center}
@@ -252,7 +254,7 @@ $('f').onsubmit=e=>{
   if(r.k!=='no')h+=`<ul><li>S'enregistrer auprès de l'ANSSI</li><li>Mettre en place des mesures de gestion des risques, y compris chez les sous-traitants</li><li>Faire approuver ces mesures par la direction, qui doit se former</li><li>Signaler les incidents importants sous 24 h</li></ul>`;
   h+=`<div class="why"><b>Pourquoi ?</b> ${r.pourquoi}</div></div>`;
   $('app').innerHTML=h;
-  $('app').scrollIntoView({behavior:'smooth',block:'start'});
+  if(innerWidth<900)$('app').scrollIntoView({behavior:'smooth',block:'start'});
 };
 $('f').oninput=()=>{$('err').hidden=true};
 }
