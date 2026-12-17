@@ -28,6 +28,4 @@ a{color:var(--cobalt)}
 .pied{background:var(--encre);color:#d8e2f0;margin-top:0;padding-block:34px;font-size:15px}
 .pied .large{display:flex;flex-wrap:wrap;gap:10px 26px;align-items:center}
 .pied a{color:#fff}
-.pied .maison{display:inline-grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff55;border-radius:6px;margin-left:auto}
-.pied .maison svg{width:20px;height:20px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}

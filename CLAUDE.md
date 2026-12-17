@@ -4,7 +4,7 @@ Menu « Mes applis » de Corentin (appli installable, style sombre premium), pub
 
 - Chaque nouveau site va dans son propre dossier à la racine (`/nom-du-site/index.html`), et sera en ligne à `https://corentinbzy.github.io/nom-du-site/`.
 - Ajouter une carte pour chaque nouveau site dans `index.html` : icône, nom, une ligne courte (affichée sur téléphone) et une phrase (affichée sur ordinateur seulement).
-- Chaque appli doit avoir un bouton maison qui ramène à `/`.
+- Chaque appli doit avoir un bouton maison qui ramène à `/`. Exception : Petite Série, destinée à des clients, ne doit contenir aucun lien vers le menu ni vers les autres applis.
 - Sur téléphone, le menu s'utilise à la verticale (écran « Tournez votre téléphone » sinon).
 - Noms de dossiers en minuscules, sans espaces ni accents.
 - Cadence vit dans son propre dépôt (`CorentinBzy/cadence`) et est servi à `/cadence/` : ne pas créer de dossier `cadence/` ici, il masquerait ce site.
