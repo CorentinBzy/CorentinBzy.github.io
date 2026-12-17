@@ -62,7 +62,7 @@ a{color:#b6a6ff}
 .recap{margin-top:12px;display:grid;gap:6px;font-size:14px;color:var(--mute)}
 .recap div{display:flex;justify-content:space-between;gap:12px}
 .recap b{color:var(--ink);font-weight:600;text-align:right}
-.info{margin-top:34px;display:grid;gap:12px}
+.info{margin-top:28px;display:grid;gap:12px}
 .info h3{margin:0 0 2px;font-size:20px;letter-spacing:-.01em}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
 .card b.k{display:block;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
@@ -89,6 +89,38 @@ a{color:#b6a6ff}
 .err{margin:0;color:var(--ess);font-weight:600;font-size:14.5px}
 #app{margin-top:18px}
 #app:empty{display:none}
+.info h3{margin:6px 0 0;font-size:17px}
+.sanc .row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;color:#d5d6dc}
+.sanc .row:first-child{padding-top:0}
+.sanc .row b{color:var(--ink)}
+.tag{flex:none;width:136px;font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:5px 10px;border-radius:999px;text-align:center}
+.sanc .s,.ctx .s{margin:10px 0 0}
+.ctx .s{margin-top:4px}
+.wait{display:none}
+.note{margin-top:22px}
+@media(min-width:900px){
+ main{max-width:1180px;padding-top:calc(14px + env(safe-area-inset-top));padding-bottom:20px}
+ .top{margin-bottom:14px}
+ .layout{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+ .intro h2{font-size:34px;margin-top:0}
+ .intro p{margin-bottom:16px;font-size:16px}
+ .form{gap:12px}
+ .fld select,.fld input{padding:11px 14px}
+ #app{margin-top:0}
+ .wait{display:flex;align-items:center;justify-content:center;gap:12px;min-height:150px;border:1px dashed var(--line);border-radius:24px;color:var(--mute);font-weight:600}
+ .wait svg{width:28px;height:28px}
+ .wait:has(+ #app:not(:empty)){display:none}
+ .res{padding:18px 20px}
+ .res h2{font-size:26px;margin:10px 0 6px}
+ .res p{margin-bottom:6px;font-size:15px}
+ .res ul{font-size:14.5px;margin:0}
+ .res li{margin:3px 0}
+ .why{margin-top:10px;padding:10px 14px;font-size:14px}
+ .info{margin-top:18px;gap:10px}
+ .card{padding:14px 16px}
+ .chiffre .new{font-size:28px}
+ .note{margin-top:14px;text-align:center}
+}
 .fade{animation:fade .28s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -100,6 +132,8 @@ a{color:#b6a6ff}
     <a class="ib" href="/" aria-label="Retour au menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V20h5v-6h4v6h5V9.5"/></svg></a>
     <h1>Test NIS 2</h1>
   </div>
+  <div class="layout">
+  <div class="colA">
   <div class="intro"><h2>Mon entreprise est-elle concernée par NIS 2 ?</h2><p>Renseignez vos critères puis validez : vous saurez si votre entreprise est une <b style="color:var(--ink)">entité essentielle</b>, une <b style="color:var(--ink)">entité importante</b>, ou si elle n'est pas concernée.</p></div>
   <form id="f" class="form" novalidate>
     <label class="fld"><span>Secteur d'activité</span>
@@ -123,22 +157,26 @@ a{color:#b6a6ff}
     <p class="err" id="err" hidden></p>
     <button class="cta" type="submit">Valider</button>
   </form>
+  </div>
+  <div class="colB">
+  <div class="wait" id="wait"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 2.6V11c0 4.6-3 8.2-7 10-4-1.8-7-5.4-7-10V5.6z"/></svg><span>Votre résultat s'affichera ici</span></div>
   <div id="app"></div>
-
-  <section class="info" aria-labelledby="t-info">
-    <h3 id="t-info">Ce qu'il faut savoir</h3>
-    <div class="card">
+  <section class="info" aria-labelledby="t-sanc">
+    <h3 id="t-sanc">Sanctions</h3>
+    <div class="card sanc">
+      <div class="row"><span class="tag" style="--c:var(--ess)">Entité essentielle</span><span>jusqu'à <b>10 M€</b> ou <b>2 %</b> du chiffre d'affaires mondial</span></div>
+      <div class="row"><span class="tag" style="--c:var(--imp)">Entité importante</span><span>jusqu'à <b>7 M€</b> ou <b>1,4 %</b> du chiffre d'affaires mondial</span></div>
+      <p class="s">C'est le montant le plus élevé des deux qui s'applique. Les dirigeants doivent approuver les mesures de sécurité et se former : leur responsabilité peut être engagée.</p>
+    </div>
+    <h3>Le contexte</h3>
+    <div class="card ctx">
       <div class="chiffre"><span class="old">≈ 500</span><span class="arr">→</span><span class="new">≈ 15 000</span></div>
-      <div class="s">organisations concernées en France, contre environ 500 opérateurs avec la première directive NIS. Dont près de 1 500 collectivités, dans 18 secteurs.</div>
+      <p class="s">organisations concernées en France, contre environ 500 avec la première directive NIS. La loi « Résilience » qui transpose NIS 2 a été adoptée le 15 décembre 2026. Un incident important se signale à l'ANSSI sous 24 h.</p>
     </div>
-    <div class="duo">
-      <div class="card"><b class="k" style="color:var(--ess)">10 M€</b><div class="s">ou 2 % du chiffre d'affaires mondial pour une <b style="color:var(--ink)">entité essentielle</b></div></div>
-      <div class="card"><b class="k" style="color:var(--imp)">7 M€</b><div class="s">ou 1,4 % du chiffre d'affaires mondial pour une <b style="color:var(--ink)">entité importante</b></div></div>
-    </div>
-    <div class="card"><div class="s">C'est le montant le plus élevé des deux qui s'applique. Les <b style="color:var(--ink)">dirigeants</b> doivent approuver les mesures de sécurité, se former et peuvent voir leur responsabilité engagée. Un incident important se signale à l'ANSSI en <b style="color:var(--ink)">24 h</b>, puis 72 h, avec un rapport final sous un mois.</div></div>
-    <div class="card"><div class="s">La loi « Résilience », qui transpose NIS 2, a été définitivement adoptée par le Parlement le 15 décembre 2026. Les décrets d'application préciseront certains détails, et la mise en conformité est progressive jusqu'à fin 2028.</div></div>
-    <p class="note">Ce test est indicatif et ne remplace pas l'avis d'un juriste ni le test officiel de l'ANSSI sur <a href="https://messervices.cyber.gouv.fr/nis2" target="_blank" rel="noopener">MesServicesCyber</a>. Il suit les seuils de la directive NIS 2 repris par la loi Résilience. Aucune donnée n'est envoyée : tout reste sur votre appareil.</p>
   </section>
+  </div>
+  </div>
+  <p class="note">Ce test est indicatif et ne remplace pas l'avis d'un juriste ni le test officiel de l'ANSSI sur <a href="https://messervices.cyber.gouv.fr/nis2" target="_blank" rel="noopener">MesServicesCyber</a>. Il suit les seuils de la directive NIS 2 repris par la loi Résilience, dont les décrets d'application sont attendus. Aucune donnée n'est envoyée.</p>
 </main>
 <script>
 {
