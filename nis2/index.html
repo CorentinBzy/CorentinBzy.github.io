@@ -123,6 +123,15 @@ a{color:#b6a6ff}
  .chiffre .new{font-size:28px}
  .note{margin-top:14px;text-align:center}
 }
+.sp{border:1px solid var(--line);border-radius:14px;background:var(--card);padding:0 14px}
+.sp summary{cursor:pointer;padding:12px 0;font-size:14.5px;font-weight:600;color:var(--mute);list-style:none;display:flex;justify-content:space-between}
+.sp summary::-webkit-details-marker{display:none}
+.sp summary::after{content:"+";font-size:18px;line-height:1}
+.sp[open] summary::after{content:"–"}
+.sp summary em{font-style:normal;font-weight:500;color:#6c6f7a;margin-left:6px;margin-right:auto}
+.chk{display:grid;gap:8px;padding-bottom:12px}
+.chk label{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#d5d6dc;cursor:pointer}
+.chk input{accent-color:var(--acc);width:17px;height:17px;margin:1px 0 0;flex:none}
 .fade{animation:fade .28s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -141,9 +150,6 @@ a{color:#b6a6ff}
     <label class="fld"><span>Secteur d'activité</span>
       <select id="secteur" required><option value="" selected disabled>Choisir un secteur</option></select>
     </label>
-    <label class="fld" id="numBox" hidden><span>Activité numérique précise</span>
-      <select id="num"></select>
-    </label>
     <label class="fld"><span>Nombre de salariés</span>
       <input id="eff" type="number" inputmode="numeric" min="0" step="1" placeholder="Ex. : 120" required>
     </label>
@@ -155,6 +161,17 @@ a{color:#b6a6ff}
         <div class="unit"><input id="bilan" type="number" inputmode="decimal" min="0" step="any" placeholder="Ex. : 12"><i>M€</i></div>
       </label>
     </div>
+    <details class="sp" id="sp"><summary>Cas particuliers <em>(facultatif)</em></summary>
+      <div class="chk">
+        <label><input type="checkbox" value="dns"> Fournisseur de services DNS</label>
+        <label><input type="checkbox" value="tld"> Registre de noms de domaine de premier niveau (ex. .fr)</label>
+        <label><input type="checkbox" value="confq"> Prestataire de services de confiance qualifié (eIDAS)</label>
+        <label><input type="checkbox" value="conf"> Prestataire de services de confiance non qualifié</label>
+        <label><input type="checkbox" value="telco"> Réseau ou service de communications électroniques ouvert au public</label>
+        <label><input type="checkbox" value="admin"> Administration centrale de l'État</label>
+        <label><input type="checkbox" value="desig"> Seul fournisseur en France d'un service essentiel, ou une panne aurait un impact majeur</label>
+      </div>
+    </details>
     <p class="hint">Si l'entreprise fait partie d'un groupe, comptez aussi les sociétés liées. Vous êtes une collectivité ? Voir le <a href="https://messervices.cyber.gouv.fr/nis2" target="_blank" rel="noopener">test de l'ANSSI</a>.</p>
     <p class="err" id="err" hidden></p>
     <button class="cta" type="submit">Valider</button>
@@ -190,7 +207,7 @@ const SECTEURS=[
     ['banque','Banque et marchés financiers'],
     ['sante','Santé (hôpitaux, laboratoires, médicaments)'],
     ['eau','Eau potable et eaux usées'],
-    ['num','Infrastructures numériques (cloud, télécoms, DNS…)'],
+    ['num','Infrastructures numériques (cloud, centres de données, télécoms…)'],
     ['tic','Services informatiques aux entreprises (infogérance)'],
     ['espace','Espace']]},
   {g:'Autres secteurs critiques',a:'imp',l:[
@@ -204,33 +221,27 @@ const SECTEURS=[
     ['recherche','Recherche']]},
   {g:'Autre',a:'none',l:[['aucun','Aucun de ces secteurs']]}
 ];
-const NUM=[
-  ['cloud','Cloud, centres de données, CDN, point d\'échange internet'],
-  ['telco','Opérateur télécom ou fournisseur d\'accès internet'],
-  ['dns','Services DNS ou registre de noms de domaine'],
-  ['confq','Services de confiance qualifiés (eIDAS)'],
-  ['conf','Services de confiance non qualifiés']
-];
-const sel=$('secteur'),num=$('num'),annexe={};
+const sel=$('secteur'),annexe={};
 for(const g of SECTEURS){const og=document.createElement('optgroup');og.label=g.g;for(const [v,t] of g.l){og.append(new Option(t,v));annexe[v]=g.a}sel.append(og)}
-for(const [v,t] of NUM)num.append(new Option(t,v));
-sel.onchange=()=>{$('numBox').hidden=sel.value!=='num'};
 
 const fr=n=>n.toLocaleString('fr-FR',{maximumFractionDigits:1});
 function calc(d){
   const NON={k:'no',titre:'Votre entreprise n\'est a priori pas concernée'};
-  if(d.secteur==='aucun')return {...NON,texte:'Son secteur ne fait pas partie de ceux visés par NIS 2. Elle peut toutefois recevoir des exigences de sécurité de clients qui, eux, y sont soumis.',pourquoi:'NIS 2 ne vise que 18 secteurs d\'activité précis.'};
+  const S=d.sp,ALW=['dns','tld','confq','admin'].filter(x=>S.has(x));
+  if(S.has('admin'))return {k:'ess',titre:'Votre organisation est une entité essentielle',texte:'Les administrations centrales de l\'État sont essentielles. Elles ne risquent pas d\'amende, mais l\'ANSSI peut leur imposer un plan de mise en conformité.',pourquoi:'Les administrations publiques centrales sont visées quelle que soit leur taille.'};
+  if(ALW.length)return {k:'ess',titre:'Votre entreprise est une entité essentielle',texte:'C\'est le niveau le plus exigeant : contrôles réguliers de l\'ANSSI, même sans incident, et sanctions les plus lourdes.',pourquoi:'Les fournisseurs DNS, les registres de noms de domaine de premier niveau et les prestataires de services de confiance qualifiés sont essentiels quelle que soit leur taille.'};
+  if(d.secteur==='aucun'&&!S.has('telco')&&!S.has('conf'))return {...NON,texte:'Son secteur ne fait pas partie de ceux visés par NIS 2. Elle peut toutefois recevoir des exigences de sécurité de clients qui, eux, y sont soumis.',pourquoi:'NIS 2 ne vise que 18 secteurs d\'activité précis.'};
   const ESS={k:'ess',titre:'Votre entreprise est une entité essentielle',texte:'C\'est le niveau le plus exigeant : contrôles réguliers de l\'ANSSI, même sans incident, et sanctions les plus lourdes.'};
   const IMP={k:'imp',titre:'Votre entreprise est une entité importante',texte:'Mêmes obligations de sécurité, mais des contrôles surtout après un incident et des sanctions un peu moins lourdes.'};
-  if(d.num==='dns'||d.num==='confq')return {...ESS,pourquoi:'Les services DNS, registres de noms de domaine et services de confiance qualifiés sont visés quelle que soit la taille de l\'entreprise.'};
   const bi=d.bilan==null?d.ca:d.bilan;
   const t=(d.eff>=250||(d.ca>50&&bi>43))?'l':(d.eff>=50||(d.ca>10&&bi>10))?'m':'s';
   const why=t==='l'?(d.eff>=250?'Avec '+fr(d.eff)+' salariés (250 ou plus), c\'est une grande entreprise.':'Avec plus de 50 M€ de chiffre d\'affaires et plus de 43 M€ de bilan, c\'est une grande entreprise.')
     :t==='m'?(d.eff>=50?'Avec '+fr(d.eff)+' salariés (50 ou plus), c\'est une entreprise moyenne.':'Avec plus de 10 M€ de chiffre d\'affaires et plus de 10 M€ de bilan, c\'est une entreprise moyenne.')
     :'Avec moins de 50 salariés et sans dépasser à la fois 10 M€ de chiffre d\'affaires et 10 M€ de bilan, c\'est une petite entreprise.';
   const nb=d.bilan==null&&(d.eff<50||(d.eff<250&&d.ca>50))?' (bilan non renseigné : on a supposé qu\'il était du même ordre que le chiffre d\'affaires)':'';
-  if(d.num==='telco')return t==='s'?{...IMP,pourquoi:'Les opérateurs de communications ouvertes au public sont visés quelle que soit leur taille. '+why+nb}:{...ESS,pourquoi:'Les opérateurs de communications ouvertes au public de taille moyenne ou plus sont essentiels. '+why+nb};
-  if(d.num==='conf')return t==='l'?{...ESS,pourquoi:'Les services de confiance sont visés quelle que soit leur taille. '+why+nb}:{...IMP,pourquoi:'Les services de confiance sont visés quelle que soit leur taille. '+why+nb};
+  if(S.has('telco'))return t==='s'?{...IMP,pourquoi:'Les opérateurs de communications ouvertes au public sont visés quelle que soit leur taille. '+why+nb}:{...ESS,pourquoi:'Les opérateurs de communications ouvertes au public de taille moyenne ou plus sont essentiels. '+why+nb};
+  if(S.has('conf'))return t==='l'?{...ESS,pourquoi:'Les services de confiance sont visés quelle que soit leur taille. '+why+nb}:{...IMP,pourquoi:'Les services de confiance sont visés quelle que soit leur taille. '+why+nb};
+  if(t==='s'&&S.has('desig'))return {k:'des',titre:'Votre entreprise peut être désignée par l\'État',texte:'Elle est en principe trop petite pour être concernée. Mais comme elle est le seul fournisseur en France d\'un service essentiel, ou qu\'une panne aurait un impact majeur, l\'État peut la désigner comme entité essentielle ou importante. Rapprochez-vous de l\'ANSSI pour le savoir.',pourquoi:'La loi permet de désigner des petites entreprises des secteurs visés lorsqu\'elles sont indispensables. '+why+nb};
   if(t==='s')return {...NON,texte:'Elle est trop petite pour entrer dans le champ de NIS 2. L\'État peut toutefois la désigner si elle est le seul fournisseur d\'un service essentiel.',pourquoi:'Son secteur est visé, mais '+why.charAt(0).toLowerCase()+why.slice(1)+nb};
   const crit=annexe[d.secteur]==='ess';
   if(t==='l'&&crit)return {...ESS,pourquoi:why+' Dans un secteur hautement critique, cela en fait une entité essentielle.'+nb};
@@ -240,18 +251,20 @@ function calc(d){
 const num0=id=>{const v=$(id).value.trim();return v===''?null:Math.max(0,parseFloat(v.replace(',','.')))};
 $('f').onsubmit=e=>{
   e.preventDefault();
-  const err=$('err'),d={secteur:sel.value,num:sel.value==='num'?num.value:null,eff:num0('eff'),ca:num0('ca'),bilan:num0('bilan')};
+  const sp=new Set([...document.querySelectorAll('#sp input:checked')].map(x=>x.value));
+  const err=$('err'),d={secteur:sel.value||((sp.has('telco')||sp.has('conf'))?'num':''),sp,eff:num0('eff'),ca:num0('ca'),bilan:num0('bilan')};
+  const alw=['dns','tld','confq','admin'].some(x=>sp.has(x));
   let m='';
-  if(!d.secteur)m='Choisissez un secteur d\'activité.';
-  else if(d.secteur!=='aucun'&&d.num!=='dns'&&d.num!=='confq'){
+  if(!d.secteur&&!alw)m='Choisissez un secteur d\'activité.';
+  else if(!alw&&(d.secteur!=='aucun'||sp.has('telco')||sp.has('conf'))){
     if(d.eff==null||isNaN(d.eff))m='Indiquez le nombre de salariés.';
     else if(d.eff<250&&(d.ca==null||isNaN(d.ca)))m='Indiquez le chiffre d\'affaires (en millions d\'euros).';
   }
   err.hidden=!m;err.textContent=m;if(m){$('app').innerHTML='';return}
   if(d.ca==null)d.ca=0;
-  const r=calc(d),C={ess:['var(--ess)','Entité essentielle'],imp:['var(--imp)','Entité importante'],no:['var(--no)','Non concernée']}[r.k];
+  const r=calc(d),C={ess:['var(--ess)','Entité essentielle'],imp:['var(--imp)','Entité importante'],no:['var(--no)','Non concernée'],des:['var(--acc)','Désignation possible']}[r.k];
   let h=`<div class="res fade" style="--c:${C[0]}"><span class="badge">${C[1]}</span><h2>${r.titre}</h2><p>${r.texte}</p>`;
-  if(r.k!=='no')h+=`<ul><li>S'enregistrer auprès de l'ANSSI</li><li>Mettre en place des mesures de gestion des risques, y compris chez les sous-traitants</li><li>Faire approuver ces mesures par la direction, qui doit se former</li><li>Signaler les incidents importants sous 24 h</li></ul>`;
+  if(r.k==='ess'||r.k==='imp')h+=`<ul><li>S'enregistrer auprès de l'ANSSI</li><li>Mettre en place des mesures de gestion des risques, y compris chez les sous-traitants</li><li>Faire approuver ces mesures par la direction, qui doit se former</li><li>Signaler les incidents importants sous 24 h</li></ul>`;
   h+=`<div class="why"><b>Pourquoi ?</b> ${r.pourquoi}</div></div>`;
   $('app').innerHTML=h;
   if(innerWidth<900)$('app').scrollIntoView({behavior:'smooth',block:'start'});
