@@ -164,6 +164,10 @@ a{color:#ffd54a}
 .res{background:linear-gradient(180deg,#10245a,#0b1b42)}
 .kicker{display:inline-flex;align-items:center;gap:10px}
 .eu{width:30px;height:20px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #ffffff26}
+.chk-intro{margin:0 0 10px;color:var(--mute);font-size:13px}
+.chk label span{display:grid;gap:1px}
+.chk label b{font-weight:600;color:var(--ink);font-size:14px}
+.chk label small{color:var(--mute);font-size:12.5px;line-height:1.35}
 </style>
 </head>
 <body>
@@ -191,14 +195,15 @@ a{color:#ffd54a}
       </label>
     </div>
     <details class="sp" id="sp"><summary>Cas particuliers <em>(facultatif)</em></summary>
+      <p class="chk-intro">Activités très précises, que l'entreprise exerce elle-même pour ses clients. Dans le doute, ne cochez rien.</p>
       <div class="chk">
-        <label><input type="checkbox" value="dns"> Fournisseur de services DNS</label>
-        <label><input type="checkbox" value="tld"> Registre de noms de domaine de premier niveau (ex. .fr)</label>
-        <label><input type="checkbox" value="confq"> Prestataire de services de confiance qualifié (eIDAS)</label>
-        <label><input type="checkbox" value="conf"> Prestataire de services de confiance non qualifié</label>
-        <label><input type="checkbox" value="telco"> Réseau ou service de communications électroniques ouvert au public</label>
-        <label><input type="checkbox" value="admin"> Administration centrale de l'État</label>
-        <label><input type="checkbox" value="desig"> Seul fournisseur en France d'un service essentiel, ou une panne aurait un impact majeur</label>
+        <label><input type="checkbox" value="tld"><span><b>Gère une extension de noms de domaine entière</b><small>Comme .fr ou .paris (ex. : l'Afnic). Avoir un site en .fr ne compte pas.</small></span></label>
+        <label><input type="checkbox" value="dns"><span><b>Fournit un service DNS à d'autres</b><small>L'« annuaire d'internet » qui relie un nom de site à son adresse. Utiliser un DNS ne compte pas.</small></span></label>
+        <label><input type="checkbox" value="telco"><span><b>Opérateur télécom ou fournisseur d'accès internet</b><small>Box internet, forfaits mobiles, réseau ouvert au public.</small></span></label>
+        <label><input type="checkbox" value="confq"><span><b>Délivre des signatures ou certificats électroniques « qualifiés »</b><small>Prestataire reconnu officiellement au niveau européen (règlement eIDAS).</small></span></label>
+        <label><input type="checkbox" value="conf"><span><b>Délivre des signatures, cachets ou horodatages électroniques</b><small>Sans la reconnaissance officielle « qualifiée ».</small></span></label>
+        <label><input type="checkbox" value="admin"><span><b>Administration centrale de l'État</b><small>Ministère ou service central de l'État (pas une mairie).</small></span></label>
+        <label><input type="checkbox" value="desig"><span><b>Seul fournisseur d'un service vital en France</b><small>Ou une panne chez elle paralyserait tout un secteur.</small></span></label>
       </div>
     </details>
     <p class="hint">Si l'entreprise fait partie d'un groupe, comptez aussi les sociétés liées. Vous êtes une collectivité ? Voir le <a href="https://messervices.cyber.gouv.fr/nis2" target="_blank" rel="noopener">test de l'ANSSI</a>.</p>
