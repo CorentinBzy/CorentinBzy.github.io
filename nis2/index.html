@@ -192,6 +192,14 @@ a{color:#ffd54a}
  .res h2{font-size:22px}
  .note{margin-top:10px;font-size:12px}
 }
+@media(min-width:900px){
+ .res ul{display:flex;flex-wrap:wrap;gap:6px;padding:0;list-style:none;margin:6px 0 0}
+ .res li{margin:0;font-size:12.5px;background:#ffffff0d;border-radius:999px;padding:3px 10px}
+ .ctx{display:flex;align-items:center;gap:16px}
+ .ctx .chiffre{flex:none}
+ .ctx .s{margin:0}
+ .sanc .tag{width:126px}
+}
 </style>
 </head>
 <body>
@@ -242,14 +250,14 @@ a{color:#ffd54a}
   <section class="info" aria-labelledby="t-sanc">
     <h3 id="t-sanc">Sanctions</h3>
     <div class="card sanc">
-      <div class="row"><span class="tag" style="--c:var(--ess)">Entité essentielle</span><span>jusqu'à <b>10 M€</b> ou <b>2 %</b> du chiffre d'affaires mondial</span></div>
-      <div class="row"><span class="tag" style="--c:var(--imp)">Entité importante</span><span>jusqu'à <b>7 M€</b> ou <b>1,4 %</b> du chiffre d'affaires mondial</span></div>
-      <p class="s">C'est le montant le plus élevé des deux qui s'applique. Les dirigeants doivent approuver les mesures de sécurité et se former : leur responsabilité peut être engagée.</p>
+      <div class="row"><span class="tag">Entité essentielle</span><span>jusqu'à <b>10 M€</b> ou <b>2 %</b> du CA mondial</span></div>
+      <div class="row"><span class="tag">Entité importante</span><span>jusqu'à <b>7 M€</b> ou <b>1,4 %</b> du CA mondial</span></div>
+      <p class="s">Le montant le plus élevé s'applique. La direction doit approuver les mesures et se former : sa responsabilité peut être engagée.</p>
     </div>
     <h3>Le contexte</h3>
     <div class="card ctx">
       <div class="chiffre"><span class="old">≈ 500</span><span class="arr">→</span><span class="new">≈ 15 000</span></div>
-      <p class="s">organisations concernées en France, contre environ 500 avec la première directive NIS. La loi « Résilience » qui transpose NIS 2 a été adoptée le 15 décembre 2026. Un incident important se signale à l'ANSSI sous 24 h.</p>
+      <p class="s">organisations concernées en France. Loi « Résilience » adoptée le 15 décembre 2026 ; incidents à signaler à l'ANSSI sous 24 h.</p>
     </div>
   </section>
   </div>
@@ -323,7 +331,7 @@ $('f').onsubmit=e=>{
   if(d.ca==null)d.ca=0;
   const r=calc(d),C={ess:['var(--ess)','Entité essentielle'],imp:['var(--imp)','Entité importante'],no:['var(--no)','Non concernée'],des:['var(--acc)','Désignation possible']}[r.k];
   let h=`<div class="res fade" style="--c:${C[0]}"><span class="badge">${C[1]}</span><h2>${r.titre}</h2><p>${r.texte}</p>`;
-  if(r.k==='ess'||r.k==='imp')h+=`<ul><li>S'enregistrer auprès de l'ANSSI</li><li>Mettre en place des mesures de gestion des risques, y compris chez les sous-traitants</li><li>Faire approuver ces mesures par la direction, qui doit se former</li><li>Signaler les incidents importants sous 24 h</li></ul>`;
+  if(r.k==='ess'||r.k==='imp')h+=`<ul><li>S'enregistrer auprès de l'ANSSI</li><li>Gérer les risques, y compris chez les sous-traitants</li><li>Impliquer et former la direction</li><li>Signaler les incidents sous 24 h</li></ul>`;
   h+=`<div class="why"><b>Pourquoi ?</b> ${r.pourquoi}</div></div>`;
   $('app').innerHTML=h;
   if(innerWidth<900)$('app').scrollIntoView({behavior:'smooth',block:'start'});
