@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Test NIS 2 : mon entreprise est-elle concernée ?</title>
 <meta name="description" content="En quelques questions, découvrez si votre entreprise est concernée par NIS 2 (loi Résilience) en tant qu'entité essentielle ou importante.">
-<meta name="theme-color" content="#0d0e11">
+<meta name="theme-color" content="#06122e">
 <link rel="icon" type="image/png" href="/icons/favicon.png">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -13,15 +13,15 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--bg:#0d0e11;--card:#17181d;--card2:#1e2027;--line:#2a2c34;--ink:#f3f3f5;--mute:#9a9ca6;--acc:#7a5cff;--ess:#f06464;--imp:#f5a524;--no:#2fc27a}
+:root{color-scheme:dark;--bg:#06122e;--card:#0b1b42;--card2:#10245a;--line:#1d3471;--ink:#f4f6fc;--mute:#9db0d8;--acc:#ffcc00;--ess:#f06464;--imp:#f5a524;--no:#2fc27a}
 *{box-sizing:border-box;min-width:0}
 html,body{min-height:100%}
 html{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter Tight",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-body::before{content:"";position:fixed;inset:-20% -10% auto;height:60vh;background:radial-gradient(60% 60% at 20% 20%,#7a5cff26,transparent 70%),radial-gradient(50% 55% at 85% 10%,#2f6fdb1c,transparent 70%);pointer-events:none}
+body::before{content:"";position:fixed;inset:-20% -10% auto;height:60vh;background:radial-gradient(60% 60% at 20% 20%,#1f4fbf4d,transparent 70%),radial-gradient(50% 55% at 85% 10%,#ffcc000a,transparent 70%);pointer-events:none}
 main{position:relative;max-width:680px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top)) calc(18px + env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) calc(18px + env(safe-area-inset-left))}
 button{font:inherit;color:inherit;cursor:pointer}
-a{color:#b6a6ff}
+a{color:#ffd54a}
 .top{display:flex;align-items:center;gap:10px;margin-bottom:22px}
 .top h1{flex:1;margin:0;font-size:20px;font-weight:700;letter-spacing:-.01em}
 .ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#ffffff0a;display:grid;place-items:center;color:var(--ink);text-decoration:none;padding:0;flex:none}
@@ -37,7 +37,7 @@ a{color:#b6a6ff}
 .step .help{color:var(--mute);margin:0 0 18px;font-size:15px}
 .opts{display:grid;gap:10px}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:18px;padding:15px 16px;transition:border-color .15s ease,transform .15s ease}
-.opt:hover{border-color:#3a3d47}
+.opt:hover{border-color:#2a4590}
 .opt:active{transform:scale(.985)}
 .opt:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .opt .e{font-size:24px;width:32px;text-align:center;flex:none}
@@ -47,7 +47,7 @@ a{color:#b6a6ff}
 .opt .chev{color:var(--mute);flex:none}
 .groupe{margin:18px 4px 8px;color:var(--mute);font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
 .groupe:first-child{margin-top:0}
-.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:var(--acc);color:#fff;font-weight:700;font-size:17px;padding:15px 22px;width:100%;box-shadow:0 14px 30px -14px var(--acc)}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:16px;background:var(--acc);color:#06122e;font-weight:700;font-size:17px;padding:15px 22px;width:100%;box-shadow:0 14px 30px -14px var(--acc)}
 .cta:active{transform:scale(.98)}
 .ghost{display:inline-flex;align-items:center;justify-content:center;width:100%;border:1px solid var(--line);background:#ffffff08;border-radius:16px;padding:14px;font-weight:600;margin-top:10px}
 .res{border-radius:24px;padding:22px 20px;border:1px solid var(--line);background:linear-gradient(180deg,var(--card2),var(--card));position:relative;overflow:hidden}
@@ -55,8 +55,8 @@ a{color:#b6a6ff}
 .badge{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:6px 12px;border-radius:999px}
 .badge::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
 .res h2{font-size:clamp(26px,7vw,36px);line-height:1.08;letter-spacing:-.025em;margin:14px 0 10px;font-weight:800}
-.res p{margin:0 0 12px;color:#d5d6dc}
-.res ul{margin:4px 0 0;padding-left:20px;color:#d5d6dc}
+.res p{margin:0 0 12px;color:#dbe2f2}
+.res ul{margin:4px 0 0;padding-left:20px;color:#dbe2f2}
 .res li{margin:6px 0}
 .why{margin-top:14px;padding:14px 16px;border-radius:16px;background:#ffffff08;color:var(--mute);font-size:14.5px}
 .why b{color:var(--ink)}
@@ -72,12 +72,12 @@ a{color:#b6a6ff}
 .chiffre{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .chiffre .old{color:var(--mute);font-size:20px;font-weight:700;text-decoration:line-through;text-decoration-color:#ffffff40}
 .chiffre .arr{color:var(--mute)}
-.chiffre .new{font-size:34px;font-weight:800;letter-spacing:-.03em;color:#b6a6ff}
-.note{color:#6c6f7a;font-size:12.5px;margin-top:22px;line-height:1.5}
+.chiffre .new{font-size:34px;font-weight:800;letter-spacing:-.03em;color:#ffd54a}
+.note{color:#7d8fbb;font-size:12.5px;margin-top:22px;line-height:1.5}
 .form{display:grid;gap:14px;margin-bottom:8px}
 .fld{display:grid;gap:6px}
 .fld>span{font-size:14px;font-weight:600;color:var(--mute)}
-.fld em{font-style:normal;font-weight:500;color:#6c6f7a}
+.fld em{font-style:normal;font-weight:500;color:#7d8fbb}
 .fld select,.fld input{width:100%;font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 14px;appearance:none;-webkit-appearance:none}
 .fld select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%239a9ca6' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;background-size:18px;padding-right:40px}
 .fld select:focus,.fld input:focus{outline:none;border-color:var(--acc)}
@@ -91,7 +91,7 @@ a{color:#b6a6ff}
 #app{margin-top:18px}
 #app:empty{display:none}
 .info h3{margin:6px 0 0;font-size:17px}
-.sanc .row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;color:#d5d6dc}
+.sanc .row{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px;color:#dbe2f2}
 .sanc .row:first-child{padding-top:0}
 .sanc .row b{color:var(--ink)}
 .tag{flex:none;width:136px;font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);padding:5px 10px;border-radius:999px;text-align:center}
@@ -130,33 +130,38 @@ a{color:#b6a6ff}
 .sp summary::-webkit-details-marker{display:none}
 .sp summary::after{content:"+";font-size:18px;line-height:1}
 .sp[open] summary::after{content:"–"}
-.sp summary em{font-style:normal;font-weight:500;color:#6c6f7a;margin-left:6px;margin-right:auto}
+.sp summary em{font-style:normal;font-weight:500;color:#7d8fbb;margin-left:6px;margin-right:auto}
 .chk{display:grid;gap:8px;padding-bottom:12px}
-.chk label{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#d5d6dc;cursor:pointer}
+.chk label{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:#dbe2f2;cursor:pointer}
 .chk input{accent-color:var(--acc);width:17px;height:17px;margin:1px 0 0;flex:none}
 .fade{animation:fade .28s ease}
 @keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* Hiérarchie : le formulaire d'abord, l'information en retrait */
-.form{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid #34364a;border-radius:24px;padding:20px;box-shadow:0 0 0 1px #7a5cff1f,0 30px 70px -36px #7a5cff80}
-.fld select,.fld input{background:#0f1014}
-.sp{background:#0f1014}
+.form{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid #2a4590;border-radius:24px;padding:20px;box-shadow:0 0 0 1px #ffcc0026,0 30px 70px -36px #1f4fbf80}
+.fld select,.fld input{background:#07163a}
+.sp{background:#07163a}
 .info h3{color:var(--mute);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em}
 .info .card{background:transparent;border-color:#ffffff10}
 .info .s,.sanc .row{color:var(--mute)}
-.sanc .row b{color:#c9cad1;font-weight:700}
-.tag{color:#c9cad1;background:#ffffff0b;font-weight:600}
+.sanc .row b{color:#d0d9ee;font-weight:700}
+.tag{color:#d0d9ee;background:#ffffff0b;font-weight:600}
 .chiffre .old{font-size:17px}
-.chiffre .new{color:#c9cad1;font-size:26px}
-.note{color:#5b5e69}
+.chiffre .new{color:#d0d9ee;font-size:26px}
+.note{color:#6a7cab}
 @media(min-width:900px){
  .layout{grid-template-columns:1.15fr .85fr;gap:40px}
  .intro h2{font-size:40px}
  .intro p{font-size:17px}
  .colB{padding-top:6px}
- .wait{min-height:120px;border-color:#ffffff14;color:#6c6f7a;font-weight:500}
+ .wait{min-height:120px;border-color:#ffffff14;color:#7d8fbb;font-weight:500}
  .chiffre .new{font-size:24px}
 }
+.kicker{display:inline-block;color:var(--acc);font-size:12.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;padding-bottom:6px;margin-bottom:6px;border-bottom:2px solid #ffcc0066}
+.top{border-bottom:1px solid #ffffff12;padding-bottom:12px}
+.cta{box-shadow:0 12px 28px -16px #ffcc00aa}
+.cta:hover{background:#ffd633}
+.res{background:linear-gradient(180deg,#10245a,#0b1b42)}
 </style>
 </head>
 <body>
@@ -167,7 +172,7 @@ a{color:#b6a6ff}
   </div>
   <div class="layout">
   <div class="colA">
-  <div class="intro"><h2>Mon entreprise est-elle concernée par NIS 2 ?</h2><p>Renseignez vos critères puis validez : vous saurez si votre entreprise est une <b style="color:var(--ink)">entité essentielle</b>, une <b style="color:var(--ink)">entité importante</b>, ou si elle n'est pas concernée.</p></div>
+  <div class="intro"><div class="kicker">Directive (UE) 2022/2555 · Loi Résilience</div><h2>Mon entreprise est-elle concernée par NIS 2 ?</h2><p>Renseignez vos critères puis validez : vous saurez si votre entreprise est une <b style="color:var(--ink)">entité essentielle</b>, une <b style="color:var(--ink)">entité importante</b>, ou si elle n'est pas concernée.</p></div>
   <form id="f" class="form" novalidate>
     <label class="fld"><span>Secteur d'activité</span>
       <select id="secteur" required><option value="" selected disabled>Choisir un secteur</option></select>
