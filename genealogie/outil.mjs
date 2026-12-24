@@ -137,6 +137,7 @@ function verifier() {
   }
   for (const a of actes) {
     source('actes', a.source);
+    if (actes.find((b) => b.source == a.source) != a) erreurs.push(`${a.titre} : la source « ${a.source} » sert déjà à un autre acte`);
     fichier(a.titre, a.image);
   }
   fichier('carte', lieux.carte);
