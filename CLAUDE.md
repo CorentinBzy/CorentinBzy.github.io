@@ -55,6 +55,7 @@ Ajouter une image : la recadrer sur l'acte seul, en `.webp`, puis `node genealog
 
 - Cinq onglets : Arbre, Actes, Dates, Lieux, Récit. Code léger et facile à modifier.
 - Arbre : Éventail ou Arbre au choix (gardé sur l'appareil dans `genea-vue`), avec zoom et plein écran.
+- Fiche : « Afficher dans l'arbre » ouvre la forme Arbre, fait ressortir la lignée et estompe le reste ; pour quelqu'un qui n'est pas un ancêtre direct, son plus proche parent dessiné.
 - Actes : recherche et vignettes sans texte explicatif ; il n'apparaît que dans la visionneuse (à droite, dessous sur téléphone).
 - Récit : rien qui ne soit dans les données sourcées, et toute déduction signalée.
 - Le bouton maison n'apparaît que si l'appli a été ouverte depuis le menu, pour que la famille n'arrive pas sur les autres applis.

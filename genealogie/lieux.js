@@ -61,7 +61,7 @@ export function monterLieux() {
     .map((c) => `${esc(c.nom)} ${esc(c.couleur)}`)
     .join(', ')}. Plus la couleur est intense, plus elles sont nombreuses.</p>
 <div class="mb">${vues.map((v, i) => `<button class="btn" data-vue-carte="${i}">${esc(v.nom)}</button>`).join('')}</div>
-<div id="carte" role="group" aria-label="Carte zoomable"><svg aria-hidden="true"><g></g></svg><div id="bulles"></div><button id="cartouche" hidden></button>
+<div id="carte" role="group" aria-label="Carte zoomable"><svg aria-hidden="true"><g></g></svg><div id="bulles"></div><button class="cartouche" id="cartouche" hidden></button>
 <div class="zz"><button data-z="1.8" aria-label="Zoomer">+</button><button data-z=".5556" aria-label="Dézoomer">−</button></div></div>
 <div id="lieu" aria-live="polite"></div>
 <p class="gris">Une même personne peut compter dans plusieurs lieux, par exemple si elle est née dans l’un et s’est mariée dans l’autre. ${sansLieu} ancêtres n’ont pas encore de lieu connu. Contours : données ouvertes IGN, INSEE et Natural Earth.</p>`;

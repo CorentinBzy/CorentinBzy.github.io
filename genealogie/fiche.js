@@ -39,6 +39,7 @@ export function ouvrirFiche(k) {
   $('#fiche .in').innerHTML = `<h2 id="fiche-nom">${esc(p.nom)}</h2><div class="st ${p.niveau}">${PREUVES[p.niveau]}</div>
 ${p.photo ? `<img class="ph" alt="Photo de ${esc(p.nom)}">` : ''}
 ${lignes.length ? `<dl>${lignes.map(([t, v]) => `<dt>${t}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
+<button class="btn" data-montrer="${k}">Afficher dans l’arbre</button>
 ${D.couples
   .filter((c) => c.pere == k || c.mere == k)
   .map((c) => union(k, c))
