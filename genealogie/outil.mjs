@@ -1,8 +1,16 @@
 // Lit ou remplace la page chiffrée contenue dans index.html.
 // node outil.mjs ouvrir page.html   |   node outil.mjs fermer page.html
+// node outil.mjs image page.html acte.webp : chiffre une image d'acte avec la clé KI de la page, l'écrit dans actes/ et affiche son nom.
 // Le code de la famille est lu dans la variable d'environnement CODE. Ne jamais l'écrire dans le dépôt.
 import fs from 'node:fs';
 const [,, mode, page] = process.argv, code = (process.env.CODE || '').toUpperCase().replace(/[^A-Z0-9]/g, ''), f = new URL('./index.html', import.meta.url);
+if (mode == 'image') {
+  const ki = fs.readFileSync(page, 'utf8').match(/const KI='([^']+)'/)[1], iv = crypto.getRandomValues(new Uint8Array(12)), nom = Buffer.from(crypto.getRandomValues(new Uint8Array(6))).toString('hex') + '.bin';
+  const k = await crypto.subtle.importKey('raw', Buffer.from(ki, 'base64'), 'AES-GCM', false, ['encrypt']), dos = new URL('./actes/', import.meta.url);
+  fs.mkdirSync(dos, { recursive: true });
+  fs.writeFileSync(new URL(nom, dos), Buffer.concat([iv, Buffer.from(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, k, fs.readFileSync(process.argv[4])))]));
+  console.log(nom); process.exit(0);
+}
 if (!code || !page || !['ouvrir', 'fermer'].includes(mode)) { console.error('Usage : CODE=… node outil.mjs ouvrir|fermer page.html'); process.exit(1) }
 const { subtle } = crypto, html = fs.readFileSync(f, 'utf8'), re = /(<script id="d" type="application\/json">)([^<]*)(<\/script>)/;
 const b = s => Buffer.from(s, 'base64'), s = u => Buffer.from(u).toString('base64');
