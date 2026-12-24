@@ -25,7 +25,7 @@ export const ETIQUETTES = {
   hypothese: 'à confirmer',
 };
 
-// Contenu de donnees.bin : personnes, couples, sources, actes, lieux, reglages, recit, aTrouver
+// Contenu de donnees.bin : personnes, couples, sources, actes, lieux, metiers, reglages, recit, aTrouver
 export let D;
 export const generation = {}; // 1 pour la personne de départ, 2 pour ses parents…
 export const ancetres = new Set();
@@ -33,7 +33,7 @@ export const femmes = new Set();
 const cote = {};
 
 export function preparer(contenu) {
-  D = Object.fromEntries(['personnes', 'couples', 'sources', 'actes', 'lieux', 'reglages'].map((n) => [n, JSON.parse(contenu[n + '.json'])]));
+  D = Object.fromEntries(['personnes', 'couples', 'sources', 'actes', 'lieux', 'metiers', 'reglages'].map((n) => [n, JSON.parse(contenu[n + '.json'])]));
   D.recit = contenu['recit.md'];
   D.aTrouver = contenu['a-trouver.md'];
   const P = D.personnes;

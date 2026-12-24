@@ -100,6 +100,7 @@ function verifier() {
   const sources = json('sources.json');
   const actes = json('actes.json');
   const lieux = json('lieux.json');
+  const metiers = json('metiers.json');
   const reglages = json('reglages.json');
   const erreurs = [];
   const niveaux = ['acte', 'releve', 'famille', 'hypothese'];
@@ -143,6 +144,14 @@ function verifier() {
   fichier('carte', lieux.carte);
   for (const [n, c] of Object.entries(lieux.communes)) if (!lieux.regions[c.region]) erreurs.push(`${n} : région inconnue « ${c.region} »`);
   existe('reglages', reglages.racine);
+
+  // Métiers : chaque personne qui a un métier est classée une fois, et une seule
+  const classes = [...metiers.types.flatMap((t) => t.personnes), ...metiers.horsCompte];
+  classes.forEach((k) => existe('metiers', k));
+  for (const [k, p] of Object.entries(personnes)) {
+    const n = classes.filter((c) => c == k).length;
+    if (n != (p.metier ? 1 : 0)) erreurs.push(`metiers.json : ${k} (${p.metier || 'sans métier'}) y figure ${n} fois au lieu de ${p.metier ? 1 : 0}`);
+  }
 
   // Récit : chaque passage cite ses sources, et ses années viennent des fiches ou des sources citées
   for (const bloc of lire('recit.md').split(/\n\s*\n/)) {

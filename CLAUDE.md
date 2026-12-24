@@ -21,7 +21,7 @@ Arbre de la famille, partagé par lien : `https://corentinbzy.github.io/genealog
 
 Le code est lisible, les données sont chiffrées à part :
 
-- `index.html` (squelette), `style.css`, et un fichier par sujet : `app.js` (entrée et onglets), `commun.js` (données et ce qui s'en déduit), `gestes.js` (déplacer, zoomer), `eventail.js` et `arbre.js` (onglet Arbre), `actes.js`, `dates.js`, `lieux.js`, `recit.js`, `fiche.js`. Pas de bibliothèque, pas de compilation.
+- `index.html` (squelette), `style.css`, et un fichier par sujet : `app.js` (entrée et onglets), `commun.js` (données et ce qui s'en déduit), `gestes.js` (déplacer, zoomer), `eventail.js` et `arbre.js` (onglet Arbre), `actes.js`, `dates.js`, `lieux.js`, `recit.js`, `metiers.js`, `fiche.js`. Pas de bibliothèque, pas de compilation.
 - `donnees.bin` : toutes les données, chiffrées avec le code famille.
 - `fichiers/*.bin` : images d'actes, photos et fond de carte, chiffrés un par un avec la clé rangée dans `reglages.json`, et chargés à la demande.
 
@@ -45,6 +45,7 @@ Un fait ne s'écrit qu'une fois. Les dates, les lieux, la carte, les frères et 
 - `sources.json` : `type` (`acte`, `releve`, `document`, `famille`), `titre`, `url`.
 - `actes.json` : `source`, `titre`, `date`, `lieu`, `texte`, `image`, `cadrage` ([x, y, largeur, hauteur] de la vignette dans l'image, en 4/3, facultatif). Sans `image`, la vignette affiche « Image à ajouter ».
 - `lieux.json` : une ligne par commune (région et GPS). Une commune nouvelle s'ajoute là, la carte suit.
+- `metiers.json` : `types`, chacun avec `nom` et `personnes` rangées de la plus à la moins prestigieuse (c'est le seul endroit où changer cet ordre). Toute personne qui a un `metier` y figure une seule fois, sous le premier métier cité ; `horsCompte` : hors des pourcentages (étudiant). `fermer` refuse un oubli.
 - `recit.md` : `## titre`, paragraphes, `[nom](identifiant)` pour ouvrir une fiche. Sous chaque paragraphe, `> source, source`, puis si besoin `> déduction : …`. Les années citées doivent se trouver dans les fiches liées ou les sources.
 - `a-trouver.md` : les pièces à chercher, affichées sous les actes. Les questions à la famille vont dans le document Claude dédié, pas ici.
 - `reglages.json` : titre, personne de départ, couleurs par nom (facultatives), clé des fichiers.
@@ -55,6 +56,7 @@ Ajouter une image : la recadrer sur l'acte seul, en `.webp`, puis `node genealog
 
 - Cinq onglets : Arbre, Actes, Dates, Lieux, Récit. Code léger et facile à modifier.
 - Arbre : Éventail ou Arbre au choix (gardé sur l'appareil dans `genea-vue`), avec zoom et plein écran.
+- Métiers : carte discrète à droite de l'arbre ; au clic, les pourcentages en grand, puis les noms de chaque type du plus au moins prestigieux.
 - Fiche : « Afficher dans l'arbre » ouvre la forme Arbre, fait ressortir la lignée et estompe le reste ; pour quelqu'un qui n'est pas un ancêtre direct, son plus proche parent dessiné.
 - Actes : recherche et vignettes sans texte explicatif ; il n'apparaît que dans la visionneuse (à droite, dessous sur téléphone).
 - Récit : rien qui ne soit dans les données sourcées, et toute déduction signalée.

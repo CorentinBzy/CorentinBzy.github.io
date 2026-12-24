@@ -7,6 +7,7 @@ import { monterActes } from './actes.js';
 import { monterDates } from './dates.js';
 import { monterLieux } from './lieux.js';
 import { monterRecit } from './recit.js';
+import { monterMetiers } from './metiers.js';
 
 const TOURS = 3000000; // même valeur dans outil.mjs
 const memoire = {
@@ -53,6 +54,7 @@ function monter(code) {
   monterDates();
   monterLieux();
   monterRecit();
+  monterMetiers();
 
   $('nav').onclick = (e) => {
     const onglet = e.target.closest('[role=tab]');

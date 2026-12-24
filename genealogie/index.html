@@ -53,6 +53,7 @@
 
   <main class="w">
     <section id="arbre">
+      <button id="metiers-ouvrir" aria-haspopup="dialog"></button>
       <div class="seg" id="formes" role="group" aria-label="Forme de l’arbre">
         <button data-vue="fan" aria-pressed="true">Éventail</button>
         <button data-vue="arb" aria-pressed="false">Arbre</button>
@@ -108,8 +109,13 @@
     <button class="rond" id="acte-fermer" aria-label="Fermer">×</button>
   </dialog>
 
+  <dialog id="metiers" aria-labelledby="metiers-titre">
+    <button class="rond fermer" id="metiers-fermer" aria-label="Fermer">×</button>
+    <div class="in"></div>
+  </dialog>
+
   <dialog id="fiche" aria-labelledby="fiche-nom">
-    <button class="rond" id="fiche-fermer" aria-label="Fermer">×</button>
+    <button class="rond fermer" id="fiche-fermer" aria-label="Fermer">×</button>
     <div class="in"></div>
   </dialog>
 </div>
