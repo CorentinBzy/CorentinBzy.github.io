@@ -14,8 +14,48 @@ Menu « Mes applis » de Corentin (appli installable, style sombre premium), pub
 - Synchro bancaire de Patrimoine : API Enable Banking (mode restreint gratuit, comptes perso reliés dans leur Control Panel, accord à renouveler ≤ 180 j). L'API refuse les appels directs du navigateur (pas de CORS), d'où un relais Cloudflare Worker (`patrimoine/relais/worker.js`, sans secret) : secrets EB_APP_ID, EB_PRIVATE_KEY, APP_TOKEN + stockage KV lié sous le nom `KV`. Redirect URL à déclarer chez Enable Banking : `https://<relais>/callback`. Adresse du relais et jeton saisis dans l'appli (réglage chiffré).
 - Patrimoine : calculateur de frais Revolut X (Réglages). Taux par défaut 0,09 % au marché / 0 % à cours limité (grille du 17/12/2026), modifiables. Pas de prévision ni de conseil d'investissement (limite ferme).
 - Test NIS 2 (`/nis2/`) : page unique « mon entreprise est-elle concernée ? » (formulaire : secteur, salariés, CA, bilan facultatif → bouton Valider → résultat ; voulu ainsi par Corentin, pas de questionnaire pas à pas ; sur ordinateur ≥ 900 px : 2 colonnes, formulaire à gauche, résultat + Sanctions + Contexte à droite, tout visible sans défiler, vérifié en 1536×730 avec un résultat affiché ; mention drapeau UE + « Directive (UE) 2022/2555 · Loi Résilience » à droite sur la ligne du titre ; le formulaire est l'élément mis en avant (carte lumineuse), Sanctions et Contexte restent sobres, en gris, sans rouge ni orange ; palette « Union européenne » : bleu très profond #06122e et or #ffcc00, petit drapeau UE dans la mention « Directive (UE) » demandé par Corentin, avec la mention « Site indépendant, sans lien officiel avec l'Union européenne ni avec l'ANSSI » en bas de page à garder) (essentielle / importante / non concernée), sans aucune donnée envoyée. Règles = seuils de la directive repris par la loi Résilience (adoptée le 15/12/2026, décrets à venir) : grande = ≥ 250 pers. ou CA > 50 M€ et bilan > 43 M€ ; moyenne = ≥ 50 pers. ou CA > 10 M€ et bilan > 10 M€. Grande + secteur hautement critique = essentielle ; moyenne, ou autre secteur critique = importante. Cases « Cas particuliers » (repli, facultatif, libellés en mots simples avec exemples, ex. « avoir un site en .fr ne compte pas ») : DNS, registre de premier niveau, confiance qualifiée, administration centrale = essentielle quelle que soit la taille ; télécoms publics = essentielle si moyenne+, sinon importante ; confiance non qualifiée = essentielle si grande, sinon importante ; « seul fournisseur / impact majeur » = petite entreprise d'un secteur visé → « Désignation possible » par l'État. Collectivités renvoyées au test ANSSI. Chiffres affichés : ≈ 500 → ≈ 15 000 entités, sanctions 10 M€/2 % et 7 M€/1,4 %. À revoir quand les décrets sortent.
-- Généalogie (`/genealogie/`) : arbre de la famille, à partager par lien. Le dépôt est public et l'arbre cite des personnes vivantes : la page est **chiffrée** dans `genealogie/index.html` (PBKDF2 + AES-GCM) et ne doit jamais être ajoutée en clair, ni aucun nom ou date dans les fichiers, le menu ou les messages de commit. Lien famille : `https://corentinbzy.github.io/genealogie/#CODE`. Le code n'est jamais écrit dans le dépôt : le demander à Corentin. Modifier : `CODE=… node genealogie/outil.mjs ouvrir /tmp/page.html`, éditer, puis `fermer`. Changer de code invalide les anciens liens.
-- Généalogie : le bouton maison n'apparaît que si l'appli a été ouverte depuis le menu, pour que la famille n'arrive pas sur les autres applis.
-- Généalogie, onglet Arbre : deux formes au choix (Éventail / Arbre, choix gardé sur l'appareil dans `genea-vue`). L'arbre se pose tout seul à partir des fiches : rien à placer à la main quand on ajoute un ancêtre. Les noms apparaissent en zoomant, dès qu'ils ont la place, les générations proches d'abord.
-- Généalogie, onglet Actes : recherche, vignettes, puis visionneuse (image à gauche, texte à droite ; dessous sur téléphone). Voulu par Corentin : pas de texte explicatif dans la liste, seulement dans la visionneuse. Un acte = une ligne dans `A` (titre, texte), `AD` (date, lieu), `S` (source) et `IM` (image). Dans `IM` : `t` vignette 520×390, `c` sa zone [x,y,l,h] dans la grande image, `p` l'image entière en 520 px de large, `w`/`h` et `f` le fichier. Sans entrée `IM`, la vignette affiche « Image à ajouter ».
-- Grandes images d'actes : `genealogie/actes/*.bin`, chiffrées une par une avec la clé `KI` qui n'est que dans la page chiffrée, et chargées à l'ouverture. Ajouter : `node genealogie/outil.mjs image /tmp/page.html acte.webp` (affiche le nom à mettre dans `f`). Ne jamais y déposer une image en clair. Recadrer sur l'acte lui-même, sans les actes voisins.
+
+## Généalogie (`/genealogie/`)
+
+Arbre de la famille, partagé par lien : `https://corentinbzy.github.io/genealogie/#CODE`. Le dépôt est public et l'arbre cite des personnes vivantes. **Règle absolue : aucun nom, date ou lieu de la famille en clair**, ni dans les fichiers, ni dans le menu, ni dans les messages de commit. Le code famille n'est jamais écrit dans le dépôt : le demander à Corentin.
+
+Le code est lisible, les données sont chiffrées à part :
+
+- `index.html` (squelette), `style.css`, et un fichier par sujet : `app.js` (entrée et onglets), `commun.js` (données et ce qui s'en déduit), `gestes.js` (déplacer, zoomer), `eventail.js` et `arbre.js` (onglet Arbre), `actes.js`, `dates.js`, `lieux.js`, `recit.js`, `fiche.js`. Pas de bibliothèque, pas de compilation.
+- `donnees.bin` : toutes les données, chiffrées avec le code famille.
+- `fichiers/*.bin` : images d'actes, photos et fond de carte, chiffrés un par un avec la clé rangée dans `reglages.json`, et chargés à la demande.
+
+### Modifier les données
+
+```
+git pull
+CODE=… node genealogie/outil.mjs ouvrir /tmp/genea     # écrit les données en clair, hors du dépôt
+# modifier les fichiers de /tmp/genea
+CODE=… node genealogie/outil.mjs fermer /tmp/genea     # vérifie, puis rechiffre donnees.bin
+```
+
+`fermer` refuse si une vérification échoue (`verifier` les lance seules) ou si un autre fil a publié depuis l'ouverture : dans ce cas, `git pull`, rouvrir dans un autre dossier et y reporter ses modifications. Ne jamais fusionner `donnees.bin` à la main.
+
+Un fait ne s'écrit qu'une fois. Les dates, les lieux, la carte, les frères et sœurs, l'arbre et les couleurs s'en déduisent :
+
+- `personnes.json` : `nom`, `court` (« Prénom|Nom »), `niveau`, `pere`, `mere`, `naissance`, `deces`, `metier`, `histoire`, `sources`, `photo`, `faits`.
+- `couples.json` : `pere`, `mere`, `mariage`, `enfants` dans l'ordre (identifiant, ou simple texte pour quelqu'un sans fiche), `complet` si la fratrie est sûre.
+- Un événement (`naissance`, `deces`, `mariage`, ou une ligne de `faits` avec `texte`) : `date`, `lieu`, `note`, et sa preuve : `source` (identifiant) ou à défaut `niveau`. Un fait avec une date va dans Dates, avec un lieu dans Lieux. Le site n'écrit « acte lu » sur un événement que si sa `source` est un acte : la renseigner dès qu'on la connaît.
+- Niveaux : `acte` (acte réellement lu), `releve`, `famille`, `hypothese`.
+- `sources.json` : `type` (`acte`, `releve`, `document`, `famille`), `titre`, `url`.
+- `actes.json` : `source`, `titre`, `date`, `lieu`, `texte`, `image`, `cadrage` ([x, y, largeur, hauteur] de la vignette dans l'image, en 4/3, facultatif). Sans `image`, la vignette affiche « Image à ajouter ».
+- `lieux.json` : une ligne par commune (région et GPS). Une commune nouvelle s'ajoute là, la carte suit.
+- `recit.md` : `## titre`, paragraphes, `[nom](identifiant)` pour ouvrir une fiche. Sous chaque paragraphe, `> source, source`, puis si besoin `> déduction : …`. Les années citées doivent se trouver dans les fiches liées ou les sources.
+- `a-trouver.md` : les pièces à chercher, affichées sous les actes. Les questions à la famille vont dans le document Claude dédié, pas ici.
+- `reglages.json` : titre, personne de départ, couleurs par nom (facultatives), clé des fichiers.
+
+Ajouter une image : la recadrer sur l'acte seul, en `.webp`, puis `node genealogie/outil.mjs ajouter /tmp/genea acte.webp` ; mettre le nom affiché dans `image` (acte) ou `photo` (personne). Photo d'une personne vivante : seulement avec son accord.
+
+### Voulu par Corentin
+
+- Cinq onglets : Arbre, Actes, Dates, Lieux, Récit. Code léger et facile à modifier.
+- Arbre : Éventail ou Arbre au choix (gardé sur l'appareil dans `genea-vue`), avec zoom et plein écran.
+- Actes : recherche et vignettes sans texte explicatif ; il n'apparaît que dans la visionneuse (à droite, dessous sur téléphone).
+- Récit : rien qui ne soit dans les données sourcées, et toute déduction signalée.
+- Le bouton maison n'apparaît que si l'appli a été ouverte depuis le menu, pour que la famille n'arrive pas sur les autres applis.
+- Changer de code invalide les anciens liens. Une modification du code du site peut mettre dix minutes à arriver (cache de GitHub Pages).
