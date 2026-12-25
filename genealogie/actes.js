@@ -117,7 +117,7 @@ export function monterActes() {
     photo.hidden = true;
     const s = D.sources[a.id];
     $('#acte-vide').innerHTML = a.image ? '<span class="vide">Chargement…</span>' : vide(a);
-    $('#acte-texte').innerHTML = `<h2 id="acte-titre">${esc(a.titre)}</h2><p class="gris">${ouEtQuand(a)}</p><p>${esc(a.texte)}</p>
+    $('#acte-texte').innerHTML = `<h2 id="acte-titre">${esc(a.titre)}</h2><p class="gris">${ouEtQuand(a)}</p>${a.image ? '<button class="btn" id="acte-telecharge" disabled>Télécharger l’acte</button>' : ''}<p>${esc(a.texte)}</p>
 <h3>Dans cet acte</h3>${personnesDe(a.id).map((k) => ligne(k)).join('')}
 <h3>Source</h3><p>${s.url ? `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.titre)}</a>` : esc(s.titre)}</p>`;
     $('#acte-texte').scrollTop = 0;
@@ -134,12 +134,28 @@ export function monterActes() {
       photo.style.width = i.w + 'px';
       photo.hidden = false;
       $('#acte-vide').innerHTML = '';
+      $('#acte-telecharge').disabled = false;
       entier();
       const suivant = visibles[n + 1];
       if (n >= 0 && suivant?.image) image(suivant.image).catch(() => {});
     } catch {
       if (courant == a) $('#acte-vide').innerHTML = '<span class="vide">L’image n’a pas pu se charger. Vérifiez la connexion, puis rouvrez l’acte.</span>';
     }
+  }
+  // l'image affichée, en JPEG et sous un nom parlant ; sur iPhone et iPad, le menu de partage l'enregistre dans Photos
+  async function telecharge() {
+    const an = String(annee(courant.date));
+    const nom = courant.titre.replace(/[\\/:*?"<>|]/g, ' ') + (courant.titre.includes(an) ? '' : `, ${an}`) + '.jpg';
+    const toile = Object.assign(document.createElement('canvas'), { width: img.w, height: img.h });
+    toile.getContext('2d').drawImage(photo, 0, 0);
+    // toBlob ne répond pas toujours sous Chrome : toDataURL, lui, répond tout de suite
+    const jpeg = await (await fetch(toile.toDataURL('image/jpeg', 0.92))).blob();
+    const envoi = { files: [new File([jpeg], nom, { type: 'image/jpeg' })] };
+    if (/iPhone|iPad|Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1 && navigator.canShare?.(envoi))
+      return navigator.share(envoi).catch(() => {});
+    const url = URL.createObjectURL(jpeg);
+    Object.assign(document.createElement('a'), { href: url, download: nom }).click();
+    setTimeout(() => URL.revokeObjectURL(url), 60000);
   }
   // l'image part de sa vignette et y retourne
   function trajet(aller) {
@@ -205,6 +221,7 @@ export function monterActes() {
     if (e.key == 'ArrowRight') saute(1);
   });
   $('#acte-fermer').onclick = quitte;
+  $('#acte-texte').onclick = (e) => e.target.id == 'acte-telecharge' && telecharge();
   $('#acte-avant').onclick = () => saute(-1);
   $('#acte-apres').onclick = () => saute(1);
   new ResizeObserver(() => vue.open && !ferme && entier()).observe(cadre);

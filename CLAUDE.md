@@ -61,7 +61,7 @@ Ajouter une image : la recadrer sur l'acte seul, en `.webp`, puis `node genealog
 - Métiers et prénoms : deux boutons à droite de l'arbre, sobres, sans prendre le pas sur lui. Au clic, le classement en grand, filtrable (tout, paternel, maternel ; pour les prénoms, aussi masculins ou féminins), puis les noms. Métiers : du plus au moins prestigieux. Prénoms : seulement le premier de chaque fiche (`nom`), prénoms composés gardés entiers (`prenomsComposes`) ; rien à saisir.
 - Fiche : « Afficher dans l'arbre » ouvre la forme Arbre, fait ressortir la lignée et estompe le reste ; pour quelqu'un qui n'est pas un ancêtre direct, son plus proche parent dessiné.
 - Parcours : dessiné par le site, jamais un fichier vidéo ; ce qui n'est pas prouvé reste en pointillés.
-- Actes : recherche et vignettes sans texte explicatif ; il n'apparaît que dans la visionneuse (à droite, dessous sur téléphone).
+- Actes : recherche et vignettes sans texte explicatif ; il n'apparaît que dans la visionneuse (à droite, dessous sur téléphone). « Télécharger l'acte » enregistre l'image en JPEG, nommée d'après le titre et l'année (menu de partage sur iPhone et iPad).
 - Récit : rien qui ne soit dans les données sourcées, et toute déduction signalée.
 - Le bouton maison n'apparaît que si l'appli a été ouverte depuis le menu, pour que la famille n'arrive pas sur les autres applis.
 - Changer de code invalide les anciens liens. Une modification du code du site peut mettre dix minutes à arriver (cache de GitHub Pages).
