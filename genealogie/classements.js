@@ -109,12 +109,6 @@ export function monterClassements() {
     d.scrollTop = 0;
   };
 
-  const groupes = groupesMetiers(() => true);
-  const total = groupes.reduce((n, g) => n + g.cles.length, 0);
-  $('#metiers-ouvrir').innerHTML = `<b>Métiers</b><span aria-hidden="true">${groupes
-    .slice(0, 4)
-    .map(({ nom, cles }) => `<span><small>${esc(nom)}</small><small>${pourcent(cles.length, total)}</small>${barre(cles.length, groupes[0].cles.length)}</span>`)
-    .join('')}</span>`;
   $('#metiers-ouvrir').onclick = () => ouvrir('Les métiers de la famille', metiers, [cotes]);
   $('#prenoms-ouvrir').onclick = () => ouvrir('Les prénoms de la famille', parPrenom, [cotes, sexes]);
 

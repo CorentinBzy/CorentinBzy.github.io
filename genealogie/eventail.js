@@ -74,15 +74,13 @@ export function monterEventail() {
     .map((g) => `<div class="g"><b>${g}</b><div>${etages[g].map((k) => ligne(k)).join('')}</div></div>`)
     .join('');
 
-  // la page : les noms suivent la largeur du dessin
+  // la page : les noms suivent la taille du dessin
   let noms;
   const affiche = () => {
-    montreNoms(noms, fan.clientWidth / fan.viewBox.baseVal.width);
-    // si une branche passe sous la carte des métiers, le dessin descend d'autant
-    fan.style.marginTop = '';
-    const carte = $('#reperes').getBoundingClientRect();
-    const hauts = [...fan.querySelectorAll('path')].map((c) => c.getBoundingClientRect()).filter((c) => c.right > carte.left - 8);
-    fan.style.marginTop = Math.max(0, carte.bottom + 8 - Math.min(...hauts.map((c) => c.top))) + 'px';
+    // tout l'éventail tient dans le premier écran, sous les boutons
+    fan.style.setProperty('--haut', `${Math.round(fan.getBoundingClientRect().top + scrollY)}px`);
+    const { width, height } = fan.viewBox.baseVal;
+    montreNoms(noms, Math.min(fan.clientWidth / width, fan.clientHeight / height));
   };
   const range = () => {
     noms = ajusteNoms(fan, T);
@@ -91,6 +89,7 @@ export function monterEventail() {
   range();
   document.fonts.ready.then(range);
   new ResizeObserver(affiche).observe(fan);
+  addEventListener('resize', affiche);
 
   pleinEcran(fan, T);
 }
