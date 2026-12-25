@@ -1,6 +1,6 @@
 // Classements de la famille : les métiers et les prénoms, ouverts depuis les deux boutons à côté de l'arbre.
 // Le classement des métiers et l'ordre des personnes viennent de metiers.json ; les prénoms se lisent dans les fiches.
-import { $, D, PREUVES, ancetres, coteDe, esc, ligne, nbPersonnes, trie } from './commun.js';
+import { $, D, PREUVES, ancetres, coteDe, esc, femmes, ligne, nbPersonnes, trie } from './commun.js';
 
 const pourcent = (n, total) => `${Math.round((100 * n) / total)} %`;
 const barre = (n, max) => `<i class="barre-m"><i style="width:${(100 * n) / max}%"></i></i>`;
@@ -64,25 +64,47 @@ ${lignes(tous.filter((g) => g.cles.length > 1), cles.length, (k) => ligne(k))}
 export function monterClassements() {
   const d = $('#classement');
   const pere = coteDe(D.personnes[D.reglages.racine].pere);
-  const filtres = {
-    tout: ['Tout l’arbre', () => true],
-    paternel: ['Paternel', (k) => coteDe(k) == pere],
-    maternel: ['Maternel', (k) => coteDe(k) && coteDe(k) != pere],
+  const cotes = {
+    nom: 'Côté de la famille',
+    choix: [
+      ['Tout l’arbre', () => true],
+      ['Paternel', (k) => coteDe(k) == pere],
+      ['Maternel', (k) => coteDe(k) && coteDe(k) != pere],
+    ],
+  };
+  const sexes = {
+    nom: 'Hommes ou femmes',
+    choix: [
+      ['Tous', () => true],
+      ['Masculins', (k) => !femmes.has(k)],
+      ['Féminins', (k) => femmes.has(k)],
+    ],
   };
 
-  const ouvrir = (titre, contenu) => {
+  // chaque groupe de filtres a un choix actif ; ils se combinent
+  const ouvrir = (titre, contenu, filtres) => {
+    const actifs = filtres.map(() => 0);
     $('.in', d).innerHTML = `<h2 id="classement-titre">${titre}</h2>
-<div class="seg" role="group" aria-label="Côté de la famille">${Object.entries(filtres)
-      .map(([f, [nom]]) => `<button data-filtre="${f}">${nom}</button>`)
+<div id="filtres">${filtres
+      .map(
+        ({ nom, choix }, i) =>
+          `<div class="seg" role="group" aria-label="${nom}">${choix.map(([c], j) => `<button data-filtre="${i} ${j}">${c}</button>`).join('')}</div>`,
+      )
       .join('')}</div><div id="classement-liste"></div>`;
-    const montrer = (f) => {
-      for (const b of d.querySelectorAll('[data-filtre]')) b.setAttribute('aria-pressed', b.dataset.filtre == f);
-      $('#classement-liste').innerHTML = contenu(filtres[f][1]);
+    const montrer = () => {
+      for (const b of d.querySelectorAll('[data-filtre]')) {
+        const [i, j] = b.dataset.filtre.split(' ');
+        b.setAttribute('aria-pressed', actifs[i] == j);
+      }
+      $('#classement-liste').innerHTML = contenu((k) => filtres.every(({ choix }, i) => choix[actifs[i]][1](k)));
     };
-    $('.seg', d).onclick = (e) => {
-      if (e.target.dataset.filtre) montrer(e.target.dataset.filtre);
+    $('#filtres').onclick = (e) => {
+      if (!e.target.dataset.filtre) return;
+      const [i, j] = e.target.dataset.filtre.split(' ');
+      actifs[i] = j;
+      montrer();
     };
-    montrer('tout');
+    montrer();
     d.showModal();
     d.scrollTop = 0;
   };
@@ -93,8 +115,8 @@ export function monterClassements() {
     .slice(0, 4)
     .map(({ nom, cles }) => `<span><small>${esc(nom)}</small><small>${pourcent(cles.length, total)}</small>${barre(cles.length, groupes[0].cles.length)}</span>`)
     .join('')}</span>`;
-  $('#metiers-ouvrir').onclick = () => ouvrir('Les métiers de la famille', metiers);
-  $('#prenoms-ouvrir').onclick = () => ouvrir('Les prénoms de la famille', parPrenom);
+  $('#metiers-ouvrir').onclick = () => ouvrir('Les métiers de la famille', metiers, [cotes]);
+  $('#prenoms-ouvrir').onclick = () => ouvrir('Les prénoms de la famille', parPrenom, [cotes, sexes]);
 
   $('#classement-fermer').onclick = () => d.close();
   // ouvrir une ligne referme l'autre : garder à l'écran celle qu'on vient de toucher

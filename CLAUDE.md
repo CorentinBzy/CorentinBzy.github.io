@@ -38,7 +38,7 @@ CODE=… node genealogie/outil.mjs fermer /tmp/genea     # vérifie, puis rechif
 
 Un fait ne s'écrit qu'une fois. Les dates, les lieux, la carte, les frères et sœurs, l'arbre et les couleurs s'en déduisent :
 
-- `personnes.json` : `nom`, `court` (« Prénom|Nom »), `niveau`, `pere`, `mere`, `naissance`, `deces`, `metier`, `histoire`, `sources`, `photo`, `faits`.
+- `personnes.json` : `nom`, `court` (« Prénom|Nom »), `niveau`, `pere`, `mere`, `naissance`, `deces`, `metier`, `histoire`, `sources`, `photo`, `faits`, `sexe` (« F » seulement pour une femme qui n'est la mère de personne dans l'arbre ; les mères sont reconnues seules).
 - `couples.json` : `pere`, `mere`, `mariage`, `enfants` dans l'ordre (identifiant, ou simple texte pour quelqu'un sans fiche), `complet` si la fratrie est sûre.
 - Un événement (`naissance`, `deces`, `mariage`, ou une ligne de `faits` avec `texte`) : `date`, `lieu`, `note`, et sa preuve : `source` (identifiant) ou à défaut `niveau`. Un fait avec une date va dans Dates, avec un lieu dans Lieux. Le site n'écrit « acte lu » sur un événement que si sa `source` est un acte : la renseigner dès qu'on la connaît.
 - Niveaux : `acte` (acte réellement lu), `releve`, `famille`, `hypothese`.
@@ -56,7 +56,7 @@ Ajouter une image : la recadrer sur l'acte seul, en `.webp`, puis `node genealog
 
 - Cinq onglets : Arbre, Actes, Dates, Lieux, Récit. Code léger et facile à modifier.
 - Arbre : Éventail ou Arbre au choix (gardé sur l'appareil dans `genea-vue`), avec zoom et plein écran.
-- Métiers et prénoms : à droite de l'arbre, sobres, sans prendre le pas sur lui. Au clic, le classement en grand, filtrable (tout, paternel, maternel), puis les noms. Métiers : du plus au moins prestigieux. Prénoms : seulement le premier de chaque fiche (`nom`), prénoms composés gardés entiers (`prenomsComposes`) ; rien à saisir.
+- Métiers et prénoms : à droite de l'arbre, sobres, sans prendre le pas sur lui. Au clic, le classement en grand, filtrable (tout, paternel, maternel ; pour les prénoms, aussi masculins ou féminins), puis les noms. Métiers : du plus au moins prestigieux. Prénoms : seulement le premier de chaque fiche (`nom`), prénoms composés gardés entiers (`prenomsComposes`) ; rien à saisir.
 - Fiche : « Afficher dans l'arbre » ouvre la forme Arbre, fait ressortir la lignée et estompe le reste ; pour quelqu'un qui n'est pas un ancêtre direct, son plus proche parent dessiné.
 - Actes : recherche et vignettes sans texte explicatif ; il n'apparaît que dans la visionneuse (à droite, dessous sur téléphone).
 - Récit : rien qui ne soit dans les données sourcées, et toute déduction signalée.

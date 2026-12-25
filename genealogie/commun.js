@@ -38,7 +38,10 @@ export function preparer(contenu) {
   D.aTrouver = contenu['a-trouver.md'];
   const P = D.personnes;
   const { racine, cotes } = D.reglages;
-  Object.values(P).forEach((p) => p.mere && femmes.add(p.mere));
+  for (const k in P) {
+    if (P[k].mere) femmes.add(P[k].mere);
+    if (P[k].sexe == 'F') femmes.add(k);
+  }
 
   // générations : les parents au-dessus, les enfants en dessous, le conjoint au même étage
   (function monte(k, g) {
