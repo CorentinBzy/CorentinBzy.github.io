@@ -1,5 +1,6 @@
 // Fiche d'une personne : s'ouvre en touchant n'importe quel élément qui porte data-k.
 import { $, D, ETIQUETTES, PREUVES, esc, femmes, image, ligne, source } from './commun.js';
+import { monterParcours, section } from './parcours.js';
 
 const gris = (s) => `<p class="gris">${s}</p>`;
 const enfant = (k) => (D.personnes[k] ? ligne(k) : `<div class="p"><i></i><span>${esc(k)}</span></div>`);
@@ -40,6 +41,7 @@ export function ouvrirFiche(k) {
 ${p.photo ? `<img class="ph" alt="Photo de ${esc(p.nom)}">` : ''}
 ${lignes.length ? `<dl>${lignes.map(([t, v]) => `<dt>${t}</dt><dd>${v}</dd>`).join('')}</dl>` : ''}
 <button class="btn" data-montrer="${k}">Afficher dans l’arbre</button>
+${p.parcours ? section() : ''}
 ${D.couples
   .filter((c) => c.pere == k || c.mere == k)
   .map((c) => union(k, c))
@@ -52,6 +54,7 @@ ${p.histoire ? `<h3>Histoire</h3><p>${esc(p.histoire)}</p>` : ''}
   const d = $('#fiche');
   if (!d.open) d.showModal();
   d.scrollTop = 0;
+  if (p.parcours) monterParcours($('.parcours', d), k);
 }
 
 export function monterFiche() {

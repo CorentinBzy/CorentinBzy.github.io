@@ -145,6 +145,19 @@ function verifier() {
   for (const [n, c] of Object.entries(lieux.communes)) if (!lieux.regions[c.region]) erreurs.push(`${n} : région inconnue « ${c.region} »`);
   existe('reglages', reglages.racine);
 
+  // Parcours : un lieu situé, une source, et une année qui se trouve dans la fiche ou dans cette source
+  for (const [k, p] of Object.entries(personnes))
+    p.parcours?.forEach((e, i) => {
+      const ou = `parcours de ${k}, étape ${i + 1}`;
+      if (!sources[e.source]) erreurs.push(`${ou} : source absente ou inconnue`);
+      if (!e.texte || !e.date) erreurs.push(`${ou} : il manque le texte ou la date`);
+      if (e.lieu ? !e.gps && !lieux.communes[e.lieu] : !i) erreurs.push(`${ou} : lieu absent, ou à situer (gps, ou une ligne dans lieux.json)`);
+      if (e.niveau && ![...niveaux, 'deduction'].includes(e.niveau)) erreurs.push(`${ou} : niveau inconnu « ${e.niveau} »`);
+      const preuves = JSON.stringify([{ ...p, parcours: 0 }, sources[e.source], actes.filter((a) => a.source == e.source)]);
+      if (e.an && !preuves.includes(e.an)) erreurs.push(`${ou} : l’année ${e.an} n’est ni dans la fiche ni dans la source`);
+    });
+  fichier('monde', lieux.monde);
+
   // Métiers : chaque personne qui a un métier est classée une fois, et une seule
   const classes = [...metiers.types.flatMap((t) => t.personnes), ...metiers.horsCompte];
   classes.forEach((k) => existe('metiers', k));
