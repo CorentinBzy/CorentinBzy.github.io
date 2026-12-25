@@ -94,6 +94,7 @@ export function monterArbre() {
   let tout = { k: 1 };
   let haut = 40;
   let expo = 0.5;
+  let repos;
   let kNoms = 0; // zoom pour lequel les noms ont été choisis
   let cibles = []; // personne montrée par « Afficher dans l'arbre » (deux places si deux branches y mènent)
   let arret = () => {};
@@ -148,10 +149,16 @@ export function monterArbre() {
     if (!W) return;
     q = { k: zoomPermis(q.k), x: borne(q.x, x0, x1), y: borne(q.y, etage[max], 1) };
     const s = hauteur(q.k);
-    if (q.k != kNoms) {
+    // choisir les noms coûte cher : pendant un zoom, seulement par paliers, puis une fois arrêté
+    clearTimeout(repos);
+    if (q.k < kNoms * 0.92 || q.k > kNoms * 1.25) {
       kNoms = q.k;
       choisitNoms();
-    }
+    } else if (q.k != kNoms)
+      repos = setTimeout(() => {
+        kNoms = 0;
+        dessine();
+      }, 120);
     for (const n of N) {
       n.X = W / 2 + (n.x - q.x) * q.k;
       n.Y = H / 2 + (etage[n.g] - q.y) * s;
