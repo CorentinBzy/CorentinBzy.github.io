@@ -21,7 +21,7 @@ Arbre de la famille, partagé par lien : `https://corentinbzy.github.io/genealog
 
 Le code est lisible, les données sont chiffrées à part :
 
-- `index.html` (squelette), `style.css`, et un fichier par sujet : `app.js` (entrée et onglets), `commun.js` (données et ce qui s'en déduit), `gestes.js` (déplacer, zoomer), `eventail.js` et `arbre.js` (onglet Arbre), `actes.js`, `dates.js`, `lieux.js`, `recit.js`, `metiers.js`, `fiche.js`. Pas de bibliothèque, pas de compilation.
+- `index.html` (squelette), `style.css`, et un fichier par sujet : `app.js` (entrée et onglets), `commun.js` (données et ce qui s'en déduit), `gestes.js` (déplacer, zoomer), `eventail.js` et `arbre.js` (onglet Arbre), `actes.js`, `dates.js`, `lieux.js`, `recit.js`, `classements.js` (métiers et prénoms), `fiche.js`. Pas de bibliothèque, pas de compilation.
 - `donnees.bin` : toutes les données, chiffrées avec le code famille.
 - `fichiers/*.bin` : images d'actes, photos et fond de carte, chiffrés un par un avec la clé rangée dans `reglages.json`, et chargés à la demande.
 
@@ -56,7 +56,7 @@ Ajouter une image : la recadrer sur l'acte seul, en `.webp`, puis `node genealog
 
 - Cinq onglets : Arbre, Actes, Dates, Lieux, Récit. Code léger et facile à modifier.
 - Arbre : Éventail ou Arbre au choix (gardé sur l'appareil dans `genea-vue`), avec zoom et plein écran.
-- Métiers : carte discrète à droite de l'arbre ; au clic, les pourcentages en grand, puis les noms de chaque type du plus au moins prestigieux.
+- Métiers et prénoms : à droite de l'arbre, sobres, sans prendre le pas sur lui. Au clic, le classement en grand, filtrable (tout, paternel, maternel), puis les noms. Métiers : du plus au moins prestigieux. Prénoms : tous ceux des fiches (`nom`), « Jean Baptiste » n'en faisant qu'un ; rien à saisir.
 - Fiche : « Afficher dans l'arbre » ouvre la forme Arbre, fait ressortir la lignée et estompe le reste ; pour quelqu'un qui n'est pas un ancêtre direct, son plus proche parent dessiné.
 - Actes : recherche et vignettes sans texte explicatif ; il n'apparaît que dans la visionneuse (à droite, dessous sur téléphone).
 - Récit : rien qui ne soit dans les données sourcées, et toute déduction signalée.
