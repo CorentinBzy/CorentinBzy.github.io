@@ -203,7 +203,8 @@ dd { margin: 0; }
 .etapes button.fait.doute::before { background: repeating-linear-gradient(90deg, var(--H) 0 5px, transparent 5px 9px); }
 .etapes button[aria-current]::before { height: 10px; margin-block: -2px; }
 .legende { min-height: 148px; }
-@media (max-width: 480px) { .legende { min-height: 176px; } }
+.legende span { white-space: nowrap; }
+@media (max-width: 480px) { .legende { min-height: 186px; } }
 .legende .doute { font-size: 14px; color: light-dark(#a3341d, #ff9d85); }
 
 /* Actes */

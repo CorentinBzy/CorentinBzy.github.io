@@ -6,13 +6,14 @@ import { borne, calme } from './gestes.js';
 const RAPPROCHE = 9; // largeur de carte, en degrés, quand on s'arrête à une étape
 const DOUTE = { hypothese: 'à confirmer', deduction: 'déduction' };
 const projette = ([lat, lon]) => [lon, (-Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI];
+const annee = (e) => (e.date.startsWith('vers') ? 'vers ' : '') + e.an;
 const doux = (u) => (u < 0.5 ? 4 * u ** 3 : 1 - (2 - 2 * u) ** 3 / 2);
 
 export const section = () => `<div class="parcours"><h3>Son parcours</h3>
 <div class="film"><canvas role="img" aria-label="Carte du parcours"></canvas><b class="an" hidden></b><button class="jouer btn">Lancer le film</button></div>
 <div class="etapes" role="group" aria-label="Étapes"></div>
 <div class="legende" aria-live="polite"></div>
-<p class="gris">Trait plein : étape prouvée. Pointillés : déduite, à confirmer, ou connue seulement par la famille. Le trait relie les lieux, il ne montre pas la route suivie.</p></div>`;
+<p class="gris">Trait plein : étape prouvée. Pointillés : relevé en ligne, déduction, témoignage familial, ou étape à confirmer. Le trait relie les lieux, il ne montre pas la route suivie.</p></div>`;
 
 export function monterParcours(el, k) {
   const etapes = D.personnes[k].parcours.map((e) => ({
@@ -161,7 +162,7 @@ export function monterParcours(el, k) {
     an.hidden = i < 0;
     if (i < 0) return;
     const [a, b] = [etapes[i - 1]?.an, etapes[i].an];
-    an.textContent = !b ? 'Date inconnue' : u < 1 && a ? Math.round(a + (b - a) * u) : b;
+    an.textContent = !b ? 'Date inconnue' : u < 1 && a ? Math.round(a + (b - a) * u) : annee(etapes[i]);
   }
   function raconte() {
     [...boutons.children].forEach((b, j) => {
@@ -169,7 +170,8 @@ export function monterParcours(el, k) {
       b.toggleAttribute('aria-current', j == i);
     });
     if (i < 0) {
-      legende.innerHTML = `<p>${etapes.length} étapes, de ${etapes[0].an} à ${etapes.at(-1).an}. Lancez le film, ou touchez un trait pour aller à une étape.</p>`;
+      const datees = etapes.filter((e) => e.an);
+      legende.innerHTML = `<p>${etapes.length} étapes, ${annee(datees[0])} – ${annee(datees.at(-1))}. Lancez le film, ou touchez un trait pour aller à une étape.</p>`;
       return;
     }
     const e = etapes[i];
