@@ -35,26 +35,30 @@ ${lignes(groupes, total, personne)}
 <p class="gris">Quelqu’un qui a changé de métier compte une seule fois, pour le premier. Dans chaque liste, l’ordre va du plus au moins prestigieux : c’est une appréciation, pas un fait. Pourcentages arrondis.</p>`;
 }
 
-// Tous les prénoms d'une fiche, sans le nom ni le surnom ; « Jean Baptiste » n'en fait qu'un
-export function prenoms({ nom, court }) {
+// Premier prénom d'une fiche. Les actes n'ont pas de trait d'union : un prénom de `prenomsComposes`
+// (reglages.json) forme un prénom composé avec celui qui le suit.
+export function premierPrenom({ nom, court }) {
   const [prenom, famille] = court.split('|');
   const avant = nom.split(',')[0];
   const fin = famille ? avant.lastIndexOf(' ' + famille) : -1;
-  const liste = famille ? (fin < 0 ? avant : avant.slice(0, fin)) : prenom;
-  return new Set(liste.replace(/Jean[ -]Baptiste/g, 'Jean-Baptiste').split(' '));
+  const [un, deux] = (famille ? (fin < 0 ? avant : avant.slice(0, fin)) : prenom).split(' ');
+  return deux && D.reglages.prenomsComposes.includes(un) ? `${un}-${deux}` : un;
 }
 
 function parPrenom(garde) {
   const cles = trie(Object.keys(D.personnes).filter(garde));
   const groupes = {};
-  for (const k of cles) for (const n of prenoms(D.personnes[k])) (groupes[n] ??= { nom: n, cles: [] }).cles.push(k);
+  for (const k of cles) {
+    const n = premierPrenom(D.personnes[k]);
+    (groupes[n] ??= { nom: n, cles: [] }).cles.push(k);
+  }
   const tous = Object.values(groupes).sort(parTaille);
   const uniques = tous.filter((g) => g.cles.length == 1);
-  return `<p class="gris">Sur les ${nbPersonnes(cles.length)} qui ont une fiche. Tous leurs prénoms comptent, pas seulement le premier. Touchez un prénom pour voir qui l’a porté.</p>
+  return `<p class="gris">Sur les ${nbPersonnes(cles.length)} qui ont une fiche. Seul le premier prénom compte. Touchez un prénom pour voir qui l’a porté.</p>
 ${lignes(tous.filter((g) => g.cles.length > 1), cles.length, (k) => ligne(k))}
 <details class="metier" name="metier"><summary><b>Portés une seule fois</b><small>${uniques.length} prénoms</small></summary>
 <p>${uniques.map((g) => `<button class="lien" data-k="${g.cles[0]}">${esc(g.nom)}</button>`).join(', ')}</p></details>
-<p class="gris">« Jean Baptiste » compte pour un seul prénom. Les frères et sœurs sans fiche ne sont pas comptés. Pourcentages arrondis.</p>`;
+<p class="gris">${D.reglages.prenomsComposes.map((n) => `« ${esc(n)} »`).join(' ou ')} suivi d’un autre prénom compte comme un prénom composé : les actes n’écrivent pas le trait d’union. Les frères et sœurs sans fiche ne sont pas comptés. Pourcentages arrondis.</p>`;
 }
 
 export function monterClassements() {
