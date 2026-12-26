@@ -275,7 +275,11 @@ dd { margin: 0; }
 #carte .on { fill: color-mix(in oklab, var(--s) calc(var(--a) * 100%), var(--card)); stroke: color-mix(in oklab, var(--s) 80%, var(--ink)); cursor: pointer; }
 #communes { display: none; }
 #carte.pres #communes { display: inline; }
-#carte.pres #communes .bg { fill: none; }
+#carte #communes :is(.bg, .bord) { fill: none; display: none; pointer-events: none; }
+#carte #communes .bord { stroke: var(--soft); stroke-width: 1.5; }
+#carte.fin #communes .bord, #carte.fin:not(.bouge) #communes .bg { display: inline; }
+@media (prefers-reduced-motion: no-preference) { #carte #communes .bg { animation: parait .25s; } }
+#carte.fin #departements [data-fin] { stroke: var(--card); stroke-width: 5; }
 #carte.pres #departements path { fill: var(--card); stroke: var(--soft); stroke-width: 1.5; pointer-events: none; }
 #bulles { position: absolute; inset: 0; pointer-events: none; }
 .bu { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; padding: 0; min-width: 44px; min-height: 44px; display: grid; place-items: center; z-index: 1; }

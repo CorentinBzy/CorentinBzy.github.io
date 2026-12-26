@@ -2,11 +2,11 @@
 // Pour un lieu nouveau, ajouter une ligne dans lieux.json : sa région et ses coordonnées GPS.
 import { $, D, annee, commune, coteDe, esc, evenements, femmes, fichierJson, ligne, nbPersonnes, ancetres } from './commun.js';
 import { anime, borne, gestes } from './gestes.js';
+import { projette } from './projection.js';
 
-// projection de Mercator, calée sur le fond de carte
-const ECHELLE = 66.02;
-const mercator = (lat) => (Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) * 180) / Math.PI;
-const projette = ([lat, lon]) => [504.97 + (lon - 2.3522) * ECHELLE, 240.78 - (mercator(lat) - mercator(48.8566)) * ECHELLE];
+const PRES = 2.6; // zoom à partir duquel les régions se divisent en communes
+const FIN = 4.5; // zoom à partir duquel toutes les limites de communes se voient, une fois la carte arrêtée
+const TAILLE = 4; // croissance des bulles de communes
 
 // « né en 1839, marié en 1873 »
 function raison(e, k) {
@@ -18,7 +18,7 @@ function raison(e, k) {
 }
 
 export function monterLieux() {
-  const { regions: R, communes: C, vues, abrege, carte } = D.lieux;
+  const { regions: R, communes: C, vues, abrege, carte, fonds } = D.lieux;
   const court = (n) => n.replace(abrege, '');
 
   // lieux : [{ nom, region, xy, gens: Map(personne → [raisons]) }]
@@ -77,28 +77,30 @@ export function monterLieux() {
   let choix = '';
   let arret = () => {};
   let attente = 0;
+  let repos;
 
   // choix : une région, une commune, ou plusieurs communes séparées par « | »
   const lieuxDe = (id) => (!id ? [] : R[id] ? de(id) : id.split('|').map((n) => parNom[n]));
   const titre = (id) => R[id]?.nom || (lieuxDe(id).length == 1 ? id : `${lieuxDe(id).length} communes`);
 
+  const diametre = (n, f) => 23 + f * Math.sqrt(n);
   function bulles() {
     const ecran = (p) => [(p[0] - v.x) * v.k + larg() / 2, (p[1] - v.y) * v.k + haut() / 2];
     const large = v.k < 0.25;
-    const pres = v.k > 5.5;
     if (large) {
       const loin = regions.filter((r) => R[r].lointain);
       const autres = regions.filter((r) => !R[r].lointain).flatMap(de);
       return [{ p: ecran([492, 475]), l: autres, id: '', nom: 'Europe' }, ...loin.map((r) => ({ p: ecran(projette(R[r].gps)), l: de(r), id: r, nom: R[r].nom }))];
     }
-    if (!pres) return regions.map((r) => ({ p: ecran(projette(R[r].gps)), l: de(r), id: r, nom: R[r].nom }));
-    // de près, les communes trop proches se regroupent
+    if (v.k < PRES) return regions.map((r) => ({ p: ecran(projette(R[r].gps)), l: de(r), id: r, nom: R[r].nom }));
+    // de près, chaque commune a sa bulle ; seules celles qui se chevauchent se regroupent, le temps de zoomer
+    const rayon = (l) => diametre(nb(l), TAILLE) / 2;
     const groupes = [];
     for (const l of lieux) {
       let g = { p: ecran(l.xy), l: [l] };
       for (let i = 0; i < groupes.length; i++) {
         const o = groupes[i];
-        if (o.l[0].region != l.region || Math.hypot(o.p[0] - g.p[0], o.p[1] - g.p[1]) >= 60) continue;
+        if (o.l[0].region != l.region || Math.hypot(o.p[0] - g.p[0], o.p[1] - g.p[1]) >= (rayon(o.l) + rayon(g.l)) * 0.85) continue;
         const [n, m] = [o.l.length, g.l.length];
         g = { p: [0, 1].map((z) => (o.p[z] * n + g.p[z] * m) / (n + m)), l: [...o.l, ...g.l] };
         groupes.splice(i, 1);
@@ -120,17 +122,29 @@ export function monterLieux() {
     v.x = borne(v.x, ATL[0], ATL[2]);
     v.y = borne(v.y, ATL[1], ATL[3]);
     plan.setAttribute('transform', `translate(${larg() / 2 - v.x * v.k} ${haut() / 2 - v.y * v.k}) scale(${v.k})`);
-    const pres = v.k > 5.5;
+    const pres = v.k >= PRES;
     const large = v.k < 0.25;
     zone.classList.toggle('pres', pres);
+    // les limites de communes coûtent cher à redessiner : cachées tant que la carte bouge
+    zone.classList.add('bouge');
+    clearTimeout(repos);
+    repos = setTimeout(() => zone.classList.remove('bouge'), 150);
+    zone.classList.toggle('fin', v.k >= FIN);
+    if (pres) montreFonds();
     const poses = [];
+    const f = pres ? TAILLE : v.k < 0.7 ? 1.4 : 3.4;
     const items = bulles().sort((a, b) => nb(b.l) - nb(a.l));
+    items.forEach((i) => (i.r = diametre(nb(i.l), f) / 2));
     for (const i of items) {
       const s = court(i.nom).length * 3.9 + 3;
-      i.nomme = (v.k > 1 || large) && !poses.some((o) => Math.abs(o[0] - i.p[0]) < o[2] + s && Math.abs(o[1] - i.p[1]) < 19);
-      if (i.nomme) poses.push([...i.p, s]);
+      const y = i.p[1] + i.r + 10;
+      // un nom ne passe ni sur un autre nom, ni sous une autre bulle
+      i.nomme =
+        (v.k > 1 || large) &&
+        !poses.some((o) => Math.abs(o[0] - i.p[0]) < o[2] + s && Math.abs(o[1] - y) < 19) &&
+        !items.some((o) => o != i && Math.abs(o.p[0] - i.p[0]) < o.r + s && Math.abs(o.p[1] - y) < o.r + 6);
+      if (i.nomme) poses.push([i.p[0], y, s]);
     }
-    const f = pres ? 4 : v.k < 0.7 ? 1.4 : 3.4;
     // villes repères : de loin (3), à l'échelle du pays (0), de la région (1), du canton (2)
     const montree = { 0: v.k < 5 && !large, 1: v.k > 1.6 && v.k < 22, 2: v.k > 7, 3: large };
     const style = (x, y) => `left:${((x - v.x) * v.k + larg() / 2).toFixed(1)}px;top:${((y - v.y) * v.k + haut() / 2).toFixed(1)}px`;
@@ -143,10 +157,38 @@ export function monterLieux() {
         .filter((i) => i.p[0] > -60 && i.p[0] < larg() + 60 && i.p[1] > -60 && i.p[1] < haut() + 60)
         .map((i) => {
           const n = nb(i.l);
-          const d = (23 + f * Math.sqrt(n)).toFixed(0);
+          const d = (i.r * 2).toFixed(0);
           return `<button class="bu${choix && choix == i.id ? ' s' : ''}" data-lieu="${esc(i.id)}" aria-label="${esc(i.nom)}, ${nbPersonnes(n)}" style="left:${i.p[0].toFixed(1)}px;top:${i.p[1].toFixed(1)}px"><b style="width:${d}px;height:${d}px;background:${fond(i.l)}">${n}</b>${i.nomme ? `<span>${esc(court(i.nom))}</span>` : ''}</button>`;
         })
         .join('');
+  }
+  // contours des communes : un fichier par département, chargé quand il arrive à l'écran, masqué quand il en sort
+  function montreFonds() {
+    const calque = $('#communes');
+    if (!calque) return;
+    const [l, h] = [larg() / 2 / v.k, haut() / 2 / v.k];
+    for (const f of Object.values(fonds)) {
+      const [a, b, c, d] = f.cadre;
+      const vu = a < v.x + l && c > v.x - l && b < v.y + h && d > v.y - h;
+      if (f.g) f.g.style.display = vu ? '' : 'none';
+      if (!vu || f.g) continue;
+      const g = (f.g = document.createElementNS('http://www.w3.org/2000/svg', 'g'));
+      calque.append(g);
+      fichierJson(f.fichier).then(
+        (x) => {
+          g.innerHTML =
+            `<path class="bg" d="${x.traits}"/><path class="bord" d="${x.bord}"/>` +
+            lieux
+              .filter((l) => x.communes[l.nom])
+              .map((l) => `<path class="on" data-lieu="${esc(l.nom)}" style="${style([l], maxC)}" d="${x.communes[l.nom]}"/>`)
+              .join('');
+        },
+        () => {
+          g.remove();
+          f.g = null;
+        },
+      );
+    }
   }
   const demande = () => (attente ||= requestAnimationFrame(dessine));
   function va(x, y, k) {
@@ -245,13 +287,10 @@ export function monterLieux() {
 <g id="departements">${Object.entries(f.departements)
       .map(([d, trace]) => {
         const r = regionDe[d];
-        return `<path d="${trace}"${r ? ` data-lieu="${r}" class="on" style="${style(de(r), maxR)}"` : ''}/>`;
+        return `<path d="${trace}"${fonds[d] ? ' data-fin' : ''}${r ? ` data-lieu="${r}" class="on" style="${style(de(r), maxR)}"` : ''}/>`;
       })
       .join('')}</g>
-<g id="communes"><path class="bg" d="${f.fond}"/>${lieux
-      .filter((l) => f.communes[l.nom])
-      .map((l) => `<path class="on" data-lieu="${esc(l.nom)}" style="${style([l], maxC)}" d="${f.communes[l.nom]}"/>`)
-      .join('')}</g>`;
+<g id="communes" transform="scale(.01)"></g>`;
     dessine();
   }).observe(zone);
   detail();
