@@ -137,6 +137,7 @@ nav button[aria-selected='true'] { color: var(--ink); border-color: var(--act); 
 #arbre-zone [data-n] { cursor: pointer; outline: none; }
 #arbre-zone [data-n]:focus-visible circle { stroke: var(--ink); stroke-width: 3; }
 #arbre-zone text { font: 600 13px Figtree, sans-serif; fill: var(--ink); text-anchor: middle; paint-order: stroke; stroke: var(--bg); stroke-width: 4px; visibility: hidden; pointer-events: none; }
+#arbre-zone .g0 .no { font-size: 14px; }
 #arbre-zone .g1 .no { font: 600 18px var(--titre); }
 #arbre-zone .g2 .no { font-size: 15px; }
 #arbre-zone .g3 .no { font-size: 14px; }

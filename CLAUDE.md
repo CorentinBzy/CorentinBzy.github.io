@@ -57,6 +57,7 @@ Ajouter une image : la recadrer sur l'acte seul, en `.webp`, puis `node genealog
 
 - Cinq onglets : Arbre, Actes, Dates, Lieux, Récit. Code léger et facile à modifier.
 - Arbre : Éventail ou Arbre au choix (gardé sur l'appareil dans `genea-vue`), avec zoom et plein écran. Fluidité et lisibilité d'abord : un nom ne déborde jamais de sa case et reste caché tant qu'il ferait moins de 7 px à l'écran ; à vérifier avec plus de générations qu'aujourd'hui.
+- Forme Arbre seulement : les frères et sœurs de la personne de départ, leur conjoint et leurs enfants sont dessinés en bas, d'après `couples.json`. Pas dans l'éventail.
 - L'éventail est l'élément le plus important : il tient en entier dans le premier écran, sans défiler.
 - Métiers et prénoms : deux boutons à droite de l'arbre, sobres, sans prendre le pas sur lui. Au clic, le classement en grand, filtrable (tout, paternel, maternel ; pour les prénoms, aussi masculins ou féminins), puis les noms. Métiers : du plus au moins prestigieux. Prénoms : seulement le premier de chaque fiche (`nom`), prénoms composés gardés entiers (`prenomsComposes`) ; rien à saisir.
 - Fiche : « Afficher dans l'arbre » ouvre la forme Arbre, fait ressortir la lignée et estompe le reste ; pour quelqu'un qui n'est pas un ancêtre direct, son plus proche parent dessiné.

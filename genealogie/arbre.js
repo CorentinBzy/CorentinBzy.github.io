@@ -1,14 +1,19 @@
 // Onglet Arbre, forme « Arbre » : la personne de départ en bas, une génération par étage.
 // Les places se calculent seules à partir des fiches. Unités : 100 = un voisin ; le dessin est en pixels,
 // donc les noms gardent leur taille. Un nom s'affiche dès qu'il a la place, puis ses dates.
+// Autour de la personne de départ : ses frères et sœurs, leur conjoint et leurs enfants, à distance fixe en pixels.
 import { $, D, ancetres, couleur, esc, femmes, generation, nomCourt, vie } from './commun.js';
 import { anime, borne, gestes } from './gestes.js';
 import { eventail } from './eventail.js';
 import { ouvrirFiche } from './fiche.js';
 
+// g = 0 : les proches dessinés autour de la personne de départ
 const rayon = (g) => (g == 1 ? 8 : g < 4 ? 6 : 5);
-const interligne = (g) => [0, 18, 17, 16][g] || 15;
-const BAS = 60; // marge sous la personne de départ
+const interligne = (g) => [16, 18, 17, 16][g] || 15;
+const PAS = 74; // entre deux frères et sœurs
+const COUPLE = 72; // entre deux conjoints
+const ENFANT = 74; // des parents à leur enfant
+const FRATRIE = 28; // des frères et sœurs au trait qui les relie
 const HAUT = 105; // place du cartouche quand une lignée est montrée
 
 // Pose : chaque branche garde son contour, les deux parents se rapprochent sans se chevaucher
@@ -30,6 +35,30 @@ function pose(k, g, enfant, noeuds) {
   return n;
 }
 
+// Les proches de la personne de départ, rangés par naissance de part et d'autre : { k, dx, dy, lien, avec }
+// `lien` ramène vers la personne de départ, `avec` est l'autre parent
+function proches(racine) {
+  const fratrie = D.couples.find((c) => c.enfants.includes(racine))?.enfants.filter((k) => D.personnes[k]) || [racine];
+  const ici = fratrie.indexOf(racine);
+  const liste = [];
+  for (const [sens, cote] of [[-1, fratrie.slice(0, ici).reverse()], [1, fratrie.slice(ici + 1)]]) {
+    let x = 0;
+    for (const k of cote) {
+      const n = { k, dx: (x += sens * PAS), dy: 0, frere: true };
+      liste.push(n);
+      for (const c of D.couples.filter((c) => c.pere == k || c.mere == k)) {
+        const autre = c.pere == k ? c.mere : c.pere;
+        const avec = autre && { k: autre, dx: (x += sens * COUPLE), dy: 0, lien: n, conjoint: true };
+        if (avec) liste.push(avec);
+        const enfants = c.enfants.filter((e) => D.personnes[e]);
+        const milieu = avec ? (n.dx + avec.dx) / 2 : n.dx;
+        enfants.forEach((e, i) => liste.push({ k: e, dx: milieu + (i - (enfants.length - 1) / 2) * PAS, dy: ENFANT, lien: n, avec }));
+      }
+    }
+  }
+  return liste;
+}
+
 // « arrière-grand-mère »… au-delà, le nombre de générations est plus clair
 function parente(k) {
   const g = generation[k];
@@ -39,7 +68,13 @@ function parente(k) {
   if (g > 5) return `ancêtre, ${g - 1} générations au-dessus de ${depart}`;
   return 'arrière-'.repeat(Math.max(0, g - 3)) + (g > 2 ? (f ? 'grand-mère' : 'grand-père') : f ? 'mère' : 'père') + ` de ${depart}`;
 }
-// L'arbre ne dessine que les ancêtres directs : pour les autres, le proche le plus direct qui y figure
+function lienProche(n) {
+  const f = femmes.has(n.k);
+  if (n.frere) return `${f ? 'sœur' : 'frère'} de ${nomCourt(D.reglages.racine).split(' ')[0]}`;
+  const de = nomCourt(n.lien.k).split(' ')[0];
+  return (n.conjoint ? (f ? 'épouse' : 'époux') : f ? 'fille' : 'fils') + ` de ${de}`;
+}
+// Pour quelqu'un qui n'est pas dessiné : l'ancêtre direct le plus proche
 function plusProche(k) {
   const vus = [k];
   for (const x of vus) {
@@ -64,19 +99,30 @@ export function monterArbre() {
     n.parents?.forEach((p) => place(p, x + p.dx));
   })(base, 0);
   N.sort((a, b) => a.g - b.g || a.x - b.x);
+  // juste après la personne de départ : leurs noms passent avant ceux des étages plus hauts
+  const autour = proches(racine).map((n) => ({ ...n, g: 1, x: 0 }));
+  autour.forEach((n) => {
+    n.lien = n.lien ? autour.find((a) => a.k == n.lien.k) : base;
+    n.avec &&= autour.find((a) => a.k == n.avec.k);
+  });
+  N.splice(1, 0, ...autour);
+  for (const n of N) n.r = n.lien ? 0 : n.g; // taille du point et du nom
+  const BAS = 60 + Math.max(0, ...autour.map((n) => n.dy)); // marge sous la personne de départ
+  const tronc = autour.some((n) => n.frere) ? FRATRIE : 0;
   const x0 = Math.min(...base.gauche);
   const x1 = Math.max(...base.droite);
 
-  const teinte = (k) => (k == racine ? 'var(--act)' : `color-mix(in oklab,${couleur(k)} 78%,var(--ink))`);
+  const teinte = (k) => (k == racine || autour.some((n) => n.k == k && !n.conjoint) ? 'var(--act)' : `color-mix(in oklab,${couleur(k)} 78%,var(--ink))`);
   const dessinDe = (n, i) => {
     if (!n.k) return '<g class="inconnu"><circle r="4"/></g>';
-    const { g, k } = n;
+    const { r: g, k } = n;
     const p = P[k];
     const lignes = p.court.split('|');
     const y = (j) => rayon(g) + 14 + j * interligne(g);
     return `<g class="${p.niveau} g${g}" data-n="${i}" style="--c:${teinte(k)}" tabindex="0" role="button" aria-label="${esc([p.nom, vie(k)].filter(Boolean).join(', '))}"><circle r="${rayon(g)}"/>${lignes.map((t, j) => `<text class="no" y="${y(j)}">${esc(t)}</text>`).join('')}<text class="da" y="${y(lignes.length)}">${esc(vie(k))}</text></g>`;
   };
-  const traits = N.filter((n) => n.enfant);
+  // un trait par parent, un par proche, et le tronc commun de la fratrie
+  const traits = N.filter((n) => n.enfant || n.lien || (n == base && tronc));
   svg.innerHTML =
     traits.map((n) => `<path class="${n.k ? '' : 'inconnu'}" style="--c:${n.k ? teinte(n.k) : 'var(--line)'}"/>`).join('') + N.map(dessinDe).join('');
   const chemins = svg.querySelectorAll('path');
@@ -107,7 +153,7 @@ export function monterArbre() {
       const large = (s) => Math.max(0, ...[...n.el.querySelectorAll(s)].map((t) => t.getComputedTextLength()));
       n.w = large('.no');
       n.wd = large('.da');
-      n.h = rayon(n.g) + 4 + P[n.k].court.split('|').length * interligne(n.g);
+      n.h = rayon(n.r) + 4 + P[n.k].court.split('|').length * interligne(n.r);
     }
     kNoms = 0;
   }
@@ -115,16 +161,17 @@ export function monterArbre() {
   function choisitNoms() {
     const s = hauteur(q.k);
     const poses = [];
-    const points = N.map((n) => [n.x * q.k, etage[n.g] * s, rayon(n.g) + 1]);
+    const enX = (n) => n.x * q.k + (n.dx && n.lien ? n.dx : 0);
+    const enY = (n) => etage[n.g] * s + (n.dy || 0);
+    const points = N.map((n) => [enX(n), enY(n), rayon(n.r) + 1]);
     const touche = (b, moi) =>
       poses.some((o) => o.n != moi && b[0] < o.b[2] && b[2] > o.b[0] && b[1] < o.b[3] && b[3] > o.b[1]) ||
       points.some((d, i) => N[i] != moi && (N[i].dans || !moi.dans) && b[0] < d[0] + d[2] && b[2] > d[0] - d[2] && b[1] < d[1] + d[2] && b[3] > d[1] - d[2]);
     const boite = (n, w, h) => {
-      const x = n.x * q.k;
-      const y = etage[n.g] * s;
-      return [x - w / 2 - 4, y + rayon(n.g), x + w / 2 + 4, y + h + 3];
+      const [x, y] = [enX(n), enY(n)];
+      return [x - w / 2 - 4, y + rayon(n.r), x + w / 2 + 4, y + h + 3];
     };
-    const libre = (n, h) => (n.enfant ? (etage[n.enfant.g] - etage[n.g]) * s - h - rayon(n.enfant.g) : Infinity);
+    const libre = (n, h) => (n.enfant ? (etage[n.enfant.g] - etage[n.g]) * s - h - rayon(n.enfant.g) - (n.enfant == base ? tronc : 0) : Infinity);
     // la lignée montrée passe avant tout le monde
     const rang = (n) => (cibles.includes(n) ? 0 : n.dans ? 1 : 2);
     const ordre = cibles.length ? [...connus].sort((a, b) => rang(a) - rang(b)) : connus;
@@ -140,10 +187,18 @@ export function monterArbre() {
         dates = !touche(b, n) && libre(n, n.h + 16) > 9;
         if (dates) n.pose.b = b;
       }
-      n.bas = n.visible ? n.h + (dates ? 16 : 0) + 4 : rayon(n.g);
+      n.bas = n.visible ? n.h + (dates ? 16 : 0) + 4 : rayon(n.r);
       n.el.classList.toggle('nom', n.visible);
       n.el.classList.toggle('dates', dates);
     }
+  }
+  function traitProche(n) {
+    if (n.conjoint) return `M${n.lien.X} ${n.lien.Y}H${n.X}`;
+    // d'où part l'enfant : le milieu du couple, ou le tronc commun de la fratrie
+    const [X, Y] = n == base || n.frere ? [base.X, base.Y - rayon(1) - tronc] : [n.avec ? (n.lien.X + n.avec.X) / 2 : n.lien.X, n.lien.Y];
+    const y = n.Y - rayon(n.r);
+    const m = n == base || n.frere ? (Y + y) / 2 : y - 12;
+    return `M${X} ${Y}V${m}H${n.X}V${y}`;
   }
   function dessine() {
     if (!W) return;
@@ -160,8 +215,8 @@ export function monterArbre() {
         dessine();
       }, 120);
     for (const n of N) {
-      n.X = W / 2 + (n.x - q.x) * q.k;
-      n.Y = H / 2 + (etage[n.g] - q.y) * s;
+      n.X = W / 2 + (n.x - q.x) * q.k + (n.lien ? n.dx : 0);
+      n.Y = H / 2 + (etage[n.g] - q.y) * s + (n.dy || 0);
       n.el.setAttribute('transform', `translate(${n.X.toFixed(1)} ${n.Y.toFixed(1)})`);
       if (n.dans) {
         const aGauche = n.X > W - 170;
@@ -169,8 +224,9 @@ export function monterArbre() {
         t.setAttribute('x', aGauche ? -12 : 12);
         t.style.textAnchor = aGauche ? 'end' : 'start';
       }
+      if (n.trait && !n.enfant) n.trait.setAttribute('d', traitProche(n));
       if (!n.enfant) continue;
-      const a = n.enfant.Y - rayon(n.enfant.g);
+      const a = n.enfant.Y - rayon(n.enfant.g) - (n.enfant == base ? tronc : 0);
       const b = Math.min(a, n.Y + (n.bas || 4));
       const [X, x, y] = [n.enfant.X, n.X, (a + b) / 2].map((v) => v.toFixed(1));
       n.trait.setAttribute('d', `M${X} ${a.toFixed(1)}C${X} ${y} ${x} ${y} ${x} ${b.toFixed(1)}`);
@@ -203,10 +259,18 @@ export function monterArbre() {
     arret();
     W = zone.clientWidth;
     H = zone.clientHeight;
-    const k = Math.min(0.9, (W - 40) / (x1 - x0));
+    // sur un écran étroit, l'arbre se resserre à droite pour laisser entrer le proche le plus à gauche
+    let marge = 20;
+    let k;
+    let x;
+    do {
+      k = Math.min(0.9, (W - 20 - marge) / (x1 - x0));
+      x = (x0 + x1) / 2 - (marge - 20) / 2 / k;
+      marge += 2;
+    } while (coupe({ k, x }) > 0 && marge < W / 4);
     haut = borne((H - BAS - (cibles.length ? HAUT : 20)) / -etage[max], 18, 110);
     expo = borne(Math.log(125 / haut) / Math.log(1.1 / k), 0.2, 1);
-    tout = { k, x: (x0 + x1) / 2, y: -(H / 2 - BAS) / haut };
+    tout = { k, x, y: -(H / 2 - BAS) / haut };
     if (cibles.length) q = cadreLignee();
     else if (!garde) q = { ...tout };
     kNoms = 0;
@@ -214,6 +278,8 @@ export function monterArbre() {
   }
   new ResizeObserver(() => (zone.clientWidth != W || zone.clientHeight != H) && mesure()).observe(zone);
 
+  // pixels qui manquent à gauche pour voir en entier le proche le plus à gauche
+  const coupe = (vue) => 36 - Math.min(0, ...autour.map((n) => n.dx)) - (W / 2 + (base.x - vue.x) * vue.k);
   // le plus grand zoom qui garde toute la lignée à l'écran, sous le cartouche
   function cadreLignee() {
     const l = N.filter((n) => n.dans);
@@ -224,13 +290,16 @@ export function monterArbre() {
     let k = zoomPermis(Infinity);
     while (k > tout.k && ((b - a) * k > W - gauche - droite || -sommet * hauteur(k) > H - HAUT - BAS)) k /= 1.03;
     k = Math.max(k, tout.k);
-    return { k, x: (a + b) / 2 + (droite - gauche) / 2 / k, y: -(H / 2 - BAS) / hauteur(k) };
+    const vue = { k, x: (a + b) / 2 + (droite - gauche) / 2 / k, y: -(H / 2 - BAS) / hauteur(k) };
+    if (cibles[0].lien) vue.x -= Math.max(0, coupe(vue)) / k;
+    return vue;
   }
   function montre(k) {
-    const place = k && plusProche(k);
+    const autre = k && autour.find((n) => n.k == k);
+    const place = autre ? k : k && plusProche(k);
     cibles = N.filter((n) => n.k && n.k == place);
     N.forEach((n) => (n.dans = false));
-    for (let n of cibles) for (; n; n = n.enfant) n.dans = true;
+    for (let n of cibles) for (; n; n = n.enfant || n.lien) n.dans = true;
     for (const n of N) {
       n.el.classList.toggle('dans', n.dans);
       n.el.classList.toggle('cible', cibles.includes(n));
@@ -244,7 +313,7 @@ export function monterArbre() {
     const cartouche = $('#lignee');
     cartouche.hidden = !cibles.length;
     if (!cibles.length) return dessine();
-    const detail = place == k ? parente(k) : `pas un ancêtre direct ; au plus près dans l’arbre : ${nomCourt(place)}`;
+    const detail = autre ? lienProche(autre) : place == k ? parente(k) : `pas un ancêtre direct ; au plus près dans l’arbre : ${nomCourt(place)}`;
     cartouche.innerHTML = `<div><b>${esc(nomCourt(k))}</b><small>${esc(detail)}</small></div><button aria-label="Ne plus montrer cette lignée">×</button>`;
     const avant = q;
     mesure();
