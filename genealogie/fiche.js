@@ -23,7 +23,7 @@ function union(k, c) {
       ? ligne(conjoint) + `<p class="gris">${c.mariage ? 'Mariage : ' + moment(c.mariage) : 'Date du mariage à trouver'}</p>`
       : gris(e ? 'Mari encore inconnu' : 'Épouse encore inconnue')
   }
-<h3>${titre}</h3>${c.enfants.map(enfant).join('')}${n == 1 && !c.complet ? gris('Seul enfant connu à ce stade.') : ''}`;
+${n ? `<h3>${titre}</h3>` : ''}${c.enfants.map(enfant).join('')}${n == 1 && !c.complet ? gris('Seul enfant connu à ce stade.') : ''}`;
 }
 
 export function ouvrirFiche(k) {

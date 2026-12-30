@@ -69,7 +69,7 @@ export function preparer(contenu) {
     }
   }
 
-  // côté de la famille : celui des ancêtres de chaque parent ; un frère ou une sœur suit ses deux parents
+  // côté de la famille : celui des ancêtres de chaque parent ; les autres descendants le suivent, sauf ceux des deux côtés
   for (const c in cotes)
     (function monte(k) {
       if (!k) return;
@@ -77,7 +77,12 @@ export function preparer(contenu) {
       monte(P[k].pere);
       monte(P[k].mere);
     })(cotes[c].depart);
-  for (const k in P) if (!cote[k] && P[k].pere && cote[P[k].pere] == cote[P[k].mere]) cote[k] = cote[P[k].pere];
+  const herite = (k) => {
+    if (!k || cote[k]) return cote[k];
+    const c = new Set([herite(P[k].pere), herite(P[k].mere)].filter(Boolean));
+    return c.size == 1 ? [...c][0] : undefined;
+  };
+  for (const k in P) if ((cote[k] = herite(k)) === undefined) delete cote[k];
 }
 
 export const coteDe = (k) => cote[k];
