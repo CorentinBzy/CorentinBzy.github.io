@@ -80,7 +80,7 @@ function plusProche(k) {
   for (const x of vus) {
     if (ancetres.has(x)) return x;
     for (const c of D.couples) {
-      const gens = [...c.enfants.filter((e) => D.personnes[e]), c.pere, c.mere].filter(Boolean);
+      const gens = [c.pere, c.mere, ...c.enfants.filter((e) => D.personnes[e])].filter(Boolean);
       if (gens.includes(x)) vus.push(...gens.filter((y) => !vus.includes(y)));
     }
   }
