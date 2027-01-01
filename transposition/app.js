@@ -1,6 +1,7 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydk1evr';
-import { mettreEnPage, enPdf } from './rendu.js?v=mydk1evr';
-import { dechiffrer } from './coffre.js?v=mydk1evr';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydk88mb';
+import { mettreEnPage, enPdf } from './rendu.js?v=mydk88mb';
+import * as depot from './depot.js?v=mydk88mb';
+import { dechiffrer } from './coffre.js?v=mydk88mb';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}) => Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props);
@@ -15,10 +16,11 @@ const favoris = new Set(memoire.lit('favoris', []));
 const tons = memoire.lit('tons', {});       // dernière tonalité choisie, par partition
 
 const alerte = (t) => { $('#alerte').textContent = t || ''; $('#alerte').hidden = !t; };
+const TITRES = { depot: 'Je dépose ma partition', reglage: 'Régler le dépôt' };
 const montrer = (vue) => {
-  for (const v of ['entree', 'bibliotheque', 'partition']) $('#' + v).hidden = v !== vue;
-  $('#retour').hidden = vue !== 'partition';
-  $('#titre').textContent = vue === 'partition' ? courante.titre : 'Mes partitions';
+  for (const v of ['entree', 'bibliotheque', 'partition', 'depot', 'merci', 'reglage']) $('#' + v).hidden = v !== vue;
+  $('#retour').hidden = !['partition', 'depot', 'reglage'].includes(vue);
+  $('#titre').textContent = vue === 'partition' ? courante.titre : TITRES[vue] || 'Mes partitions';
 };
 
 // --- Bibliothèque ---
@@ -114,10 +116,97 @@ $('#pdf').onclick = async ({ target: b }) => {
   b.disabled = false; b.textContent = texte;
 };
 
+// --- Déposer une partition ---
+
+let jeton = null, pages = [], faites = new Set(), dossier = null, envoi = false;
+
+async function attente() {
+  $('#deposer').hidden = !jeton;
+  $('#reglages').hidden = !memoire.lit('menu');
+  $('#attente').hidden = true;
+  if (!jeton) return;
+  try {
+    const d = await depot.enAttente(jeton);
+    $('#deposees').replaceChildren(...d.map((x) => el('li', `${x.titre}, déposée le ${new Date(x.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`)));
+    $('#attente').hidden = !d.length;
+  } catch (e) { console.error(e); }
+}
+
+const neuf = () => { faites = new Set(); dossier = null; };
+function montrerPages() {
+  $('#pages').querySelectorAll('img').forEach((i) => URL.revokeObjectURL(i.src));
+  $('#pages').replaceChildren(...pages.map((p, i) => {
+    const li = el('li', `Page ${i + 1}`), outils = el('div');
+    const action = (texte, faire) => { const b = el('button', texte, { type: 'button', disabled: envoi }); b.onclick = async () => { b.disabled = true; await faire(); neuf(); montrerPages(); }; outils.append(b); };
+    li.append(p.ext === 'pdf' ? el('p', p.nom) : el('img', '', { src: URL.createObjectURL(p.blob), alt: '' }), outils);
+    if (p.ext !== 'pdf') action('Tourner', async () => { pages[i] = await depot.preparer(p.blob, 90); });
+    action('Enlever', () => { pages.splice(i, 1); });
+    if (i) action('Mettre avant', () => { pages.splice(i - 1, 0, pages.splice(i, 1)[0]); });
+    return li;
+  }));
+  $('#choisir').textContent = pages.length ? 'Ajouter des photos' : 'Choisir les photos';
+  $('#choisir').classList.toggle('clair', !!pages.length);
+  $('#envoi').hidden = !pages.length;
+}
+$('#deposer').onclick = () => { history.pushState({ vue: 'depot' }, ''); alerte(''); montrer('depot'); montrerPages(); scrollTo(0, 0); };
+$('#fichiers').onchange = async (e) => {
+  const choisis = [...e.target.files];
+  e.target.value = '';
+  alerte('');
+  for (const f of choisis) {
+    $('#choisir').textContent = 'Ouverture…';
+    try { pages.push(await depot.preparer(f)); neuf(); } catch (x) { console.error(x); alerte(x.message); }
+    montrerPages();
+  }
+};
+$('#envoi').onsubmit = async (e) => {
+  e.preventDefault();
+  if (envoi) return;
+  const b = $('#envoyer'), titre = $('#d-titre').value.trim();
+  envoi = true; b.disabled = true; $('#fichiers').disabled = true;
+  alerte('');
+  montrerPages();
+  try {
+    dossier ||= depot.nouveauDossier(titre);
+    await depot.envoyer(jeton, dossier, { titre, compositeur: $('#d-compositeur').value.trim(), depose: new Date().toISOString() }, pages, faites, (i) => { b.textContent = `Envoi de la page ${i + 1} sur ${pages.length}…`; });
+    pages = []; neuf(); e.target.reset();
+    montrer('merci');
+    scrollTo(0, 0);
+  } catch (x) { console.error(x); alerte(x.message); $('#alerte').scrollIntoView({ block: 'center' }); }
+  envoi = false; b.disabled = false; $('#fichiers').disabled = false; b.textContent = 'Envoyer';
+  montrerPages();
+};
+$('#fini').onclick = () => history.back();
+
+// Réglage, réservé à qui ouvre l'appli depuis le menu
+const adresse = () => location.origin + location.pathname + '#' + memoire.lit('code') + (jeton ? '~' + jeton : '');
+$('#regler').onclick = () => { history.pushState({ vue: 'reglage' }, ''); alerte(''); montrer('reglage'); };
+$('#reglage').onsubmit = async (e) => {
+  e.preventDefault();
+  const b = e.target.querySelector('button'), t = $('#jeton').value.trim();
+  b.disabled = true; b.textContent = 'Vérification…'; alerte('');
+  try {
+    if (!/^github_pat_\w+$/.test(t)) throw new Error('Ce jeton est incomplet : il commence par « github_pat_ ».');
+    await depot.essayer(t);
+    jeton = t; memoire.ecrit('jeton', t); $('#jeton').value = '';
+    history.back();
+  } catch (x) { console.error(x); alerte(x.raison === 'jeton' ? "GitHub refuse ce jeton. Vérifiez qu'il donne accès au dépôt partitions-a-lire, avec « Contents : Read and write »." : x.message); }
+  b.disabled = false; b.textContent = 'Vérifier';
+};
+$('#lien').onclick = async ({ target: b }) => {
+  try { await navigator.clipboard.writeText(adresse()); b.textContent = 'Lien copié'; } catch { prompt('Lien à partager', adresse()); }
+  setTimeout(() => { b.textContent = 'Copier le lien à partager'; }, 3000);
+};
+
 $('#retour').onclick = () => history.back();
 addEventListener('popstate', (e) => {
+  if (!memoire.lit('code')) return;
   const p = biblio.find((x) => x.id === e.state?.id);
-  if (p) ouvrir(p); else if (biblio.length) { montrer('bibliotheque'); lister(); }
+  if (p) return ouvrir(p);
+  alerte('');
+  if (e.state?.vue) return montrer(e.state.vue);
+  history.replaceState(null, '', adresse());
+  montrer('bibliotheque'); lister(); attente();
 });
 
 // --- Entrée : le code vient du lien, sinon de la dernière visite, sinon on le demande ---
@@ -138,10 +227,14 @@ async function entrer(code) {
   }
   memoire.ecrit('code', code);
   alerte('');
-  history.replaceState(null, '', location.pathname + '#' + code);   // le code reste dans l'adresse : favori et écran d'accueil marchent
+  history.replaceState(null, '', adresse());   // le code reste dans l'adresse : favori et écran d'accueil marchent
   montrer('bibliotheque');
   lister();
+  attente();
 }
 $('#entree').onsubmit = (e) => { e.preventDefault(); entrer($('#code').value.trim()); };
-const code = decodeURIComponent(location.hash.slice(1)) || memoire.lit('code');
+const [duLien, cle] = decodeURIComponent(location.hash.slice(1)).split('~');     // #CODE ou #CODE~JETON
+if (cle) memoire.ecrit('jeton', cle);
+jeton = cle || memoire.lit('jeton');
+const code = duLien || memoire.lit('code');
 if (code) entrer(code); else montrer('entree');

@@ -1,5 +1,5 @@
 // De la notation ABC aux pages A4 : gravure (ABCJS), mise en page, PDF.
-import { mesuresFausses } from './musique.js?v=mydk1evr';
+import { mesuresFausses } from './musique.js?v=mydk88mb';
 
 const A4 = { l: 210, h: 297, marge: 12 };            // mm
 const UTILE = (A4.h - 2 * A4.marge) / (A4.l - 2 * A4.marge);
