@@ -82,3 +82,16 @@ Ajouter une image : la recadrer sur l'acte seul, en `.webp`, puis `node genealog
 - Récit : rien qui ne soit dans les données sourcées, et toute déduction signalée.
 - Le bouton maison n'apparaît que si l'appli a été ouverte depuis le menu, pour que la famille n'arrive pas sur les autres applis.
 - Changer de code invalide les anciens liens. Une modification du code du site peut mettre dix minutes à arriver (cache de GitHub Pages).
+
+## Partitions (`/transposition/`)
+
+Bibliothèque de partitions pour la grand-mère de Corentin, surtout sur son téléphone : chercher un morceau, choisir la tonalité, imprimer ou enregistrer le PDF. Très simple, gros boutons, aucun mot technique. Partagée par lien : `https://corentinbzy.github.io/transposition/#CODE`.
+
+- Fonctionnement choisi par Corentin (01/01/2027) : il donne les photos, Claude lit la partition **une seule fois** dans un fil, puis elle est disponible dans toutes les tonalités, gratuitement. Pas de clé API payante dans le site.
+- **Ajouter une partition : suivre `transposition/LIRE.md`.**
+- Le dépôt est public et des partitions peuvent être protégées : rien en clair (ni titre, ni notes, ni photo), ni dans les fichiers, ni dans les messages de commit. Le code n'est jamais écrit dans le dépôt.
+- `partitions.bin` : la bibliothèque chiffrée. `coffre.js` : chiffrement, partagé avec `outil.mjs`. `musique.js` : transposition exacte (décalage de lettres et de demi-tons, armure comprise) et contrôle des temps par mesure. `rendu.js` : gravure ABCJS, feuilles A4, PDF. `app.js` : bibliothèque et affichage. `lib/` : ABCJS 6.7.3 (MIT), copié tel quel.
+- Rangement : recherche (titre ou compositeur, sans tenir compte des accents), par compositeur, par titre, plus récentes, préférées en haut. Préférées et dernière tonalité choisie restent sur l'appareil.
+- La tonalité réelle est écrite à la lecture, pas déduite de la seule armure (éditions anciennes). Les passages douteux sont listés et en orange à l'écran, en noir sur le papier.
+- Bouton maison seulement si l'appli est ouverte depuis le menu.
+- **Avant de publier une modification du code** : `node transposition/outil.mjs version`.

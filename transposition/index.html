@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mes partitions</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="same-origin">
+<meta name="theme-color" content="#7a1426">
+<link rel="icon" href="icone.png">
+<link rel="apple-touch-icon" href="icone.png">
+<meta name="apple-mobile-web-app-title" content="Partitions">
+<link rel="stylesheet" href="style.css?v=mydk1evr">
+</head>
+<body>
+<header>
+  <a id="maison" href="/" aria-label="Mes applis" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V20h5v-6h4v6h5V9.500"/></svg></a>
+  <button id="retour" hidden>← Mes partitions</button>
+  <h1 id="titre">Mes partitions</h1>
+</header>
+<main>
+  <p id="alerte" role="alert" hidden></p>
+
+  <form id="entree" hidden>
+    <label for="code">Code d'accès</label>
+    <input id="code" autocomplete="off" autocapitalize="none" spellcheck="false">
+    <button class="bouton grand">Ouvrir</button>
+  </form>
+
+  <section id="bibliotheque" hidden>
+    <label for="recherche">Chercher un titre ou un compositeur</label>
+    <input type="search" id="recherche" autocomplete="off" enterkeyhint="search">
+    <div id="tri" role="group" aria-label="Ranger par">
+      <button data-tri="compositeur">Par compositeur</button><button data-tri="titre">Par titre</button><button data-tri="ajout">Plus récentes</button>
+    </div>
+    <div id="liste"></div>
+  </section>
+
+  <section id="partition" hidden>
+    <p id="origine"></p>
+    <div id="commandes">
+      <div id="tons" role="group" aria-label="Transposer">
+        <button data-c="-2">1 ton<br>plus bas</button><button data-c="-1">½ ton<br>plus bas</button><button data-c="0">Ton<br>original</button><button data-c="1">½ ton<br>plus haut</button><button data-c="2">1 ton<br>plus haut</button>
+      </div>
+      <label for="choix">Ou choisir la tonalité</label>
+      <select id="choix"></select>
+      <div class="ligne"><button id="imprimer" class="bouton grand">Imprimer</button><button id="pdf" class="bouton clair">Enregistrer le PDF</button><button id="favori" class="bouton clair" aria-pressed="false"></button></div>
+    </div>
+    <div id="feuilles"></div>
+    <div id="verifier"><h2>À vérifier en jouant</h2><p>La partition a été recopiée automatiquement : une note peut être fausse. Si quelque chose sonne mal, regardez l'original.</p><ul id="doutes"></ul></div>
+  </section>
+</main>
+<script src="lib/abcjs.js"></script>
+<script type="module" src="app.js?v=mydk1evr"></script>
+</body>
+</html>

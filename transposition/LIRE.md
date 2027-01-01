@@ -1,0 +1,38 @@
+# Lire une partition et l'ajouter à la bibliothèque
+
+À suivre quand Corentin envoie des photos ou un PDF de partition. La lecture est faite par Claude, dans le fil ; le site ne fait que ranger, transposer et imprimer.
+
+1. Redresser la photo (EXIF), la regarder en entier, puis en 4 bandes agrandies qui se chevauchent.
+2. Écrire chaque page en notation ABC selon les règles ci-dessous.
+3. `CODE=… node transposition/outil.mjs ouvrir /tmp/p` écrit la bibliothèque en clair, hors du dépôt : une fiche `nom.json` par partition et un fichier `nom-1.abc`, `nom-2.abc`… par page.
+4. Ajouter la fiche et les pages. Fiche : `titre`, `compositeur`, `note` (facultatif, une ligne affichée sous le titre), `ajout` (AAAA-MM-JJ), `pages` : pour chaque page `tonalite` (réelle, en anglais : `F minor` ; regarder la basse et les cadences, elle peut différer de l'armure) et `doutes` (`mesure` comptée depuis le début de la page, `texte` en français simple).
+5. `CODE=… node transposition/outil.mjs fermer /tmp/p` vérifie les mesures et rechiffre. Une mesure fausse est signalée : relire la photo.
+6. Comparer l'affichage du site (ton original) avec la photo, mesure par mesure, puis publier.
+
+Rien d'une partition (ni titre, ni notes) ne doit apparaître en clair dans le dépôt ou les messages de commit.
+
+## Méthode
+
+1. Repère les systèmes, les portées, les clés, l'armure, la mesure.
+2. Lis mesure par mesure, voix par voix : hauteur (position sur la portée et clé), altérations, durée, liaisons.
+3. Vérifie que chaque mesure de chaque voix fait le bon nombre de temps, et que les voix superposées tombent ensemble. Si une mesure ne tombe pas juste, relis l'image.
+4. Ne corrige pas la musique et n'invente rien. Ignore le crayon, les taches et les annotations à la main.
+
+
+## Écriture ABC
+
+- En-tête dans cet ordre : X:1, puis T: et C: seulement s'ils sont imprimés sur cette page, %%score, M:, L:, Q: si un tempo est imprimé, K:, puis une ligne V: par portée avec sa clé (clef=treble, bass, alto, tenor, treble-8…).
+- %%score : accolade pour un clavier, avec une barre entre ses deux portées, par exemple %%score 1 {2 | 3} pour chant et piano.
+- M: est obligatoire. Si la mesure n'est pas imprimée sur cette page, déduis-la et écris « % sous-entendue » après, par exemple : M:3/4 % sous-entendue
+- K: donne l'armure imprimée, rien d'autre, sous forme majeure ou mineure simple (K:Eb, K:Cm). N'utilise ni « none » ni « exp ». Un changement d'armure ou de clé en cours de page s'écrit [K:G] ou [K:G clef=bass] dans chaque voix concernée.
+- Corps : pour chaque système de la page, dans l'ordre, une ligne V:n, puis UNE ligne de musique par portée, puis sa ligne w: s'il y a des paroles. Toutes les voix ont le même nombre de mesures sur chaque système.
+- Hauteurs réelles : C = do central, c = do au-dessus, C, = do en dessous. Vérifie l'octave de la clé de fa.
+- Écris une altération (^ _ = ^^ __) seulement si elle est imprimée devant la note. L'armure s'applique d'elle-même.
+- Plusieurs voix sur une même portée : sépare-les par & dans chaque mesure, avec x pour les silences invisibles ; chaque partie remplit toute la mesure.
+- Ligatures : colle les notes reliées par une barre, sépare les autres par une espace.
+- Liaison de tenue : -  ; liaison d'expression : ( ) ; triolet : (3 ; petites notes : {…}.
+- Nuances et signes : !p! !f! !mf! !<(! !<)! !>(! !>)! !trill! !fermata! ; staccato : un point devant la note. Textes au-dessus "^cresc." ou en dessous "_dim.". Doigtés : omets-les.
+- Accords chiffrés (jazz, variété) : en lettres, "Am7", "F#m/C#".
+- Instrument transpositeur : recopie ce qui est écrit, sans transposer.
+- Paroles w: une syllabe par note, - entre syllabes, _ pour prolonger, * pour une note sans syllabe, ~ pour deux mots sur une note. Les notes liées par une tenue comptent chacune : mets * pour la seconde. Garde les accents.
+
