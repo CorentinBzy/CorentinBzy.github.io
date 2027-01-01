@@ -129,10 +129,11 @@ export function mesuresFausses(tune, strict) {
     if (!ligne.staff) continue;
     let max = 0;
     for (const portee of ligne.staff) for (const v of portee.voices) {
-      let n = 0, somme = 0, mult = 1, notes = false;
+      let n = 0, somme = 0, mult = 1, notes = false, visible = false;
       const clore = () => {
-        if (notes) { (mesures[base + n] ||= []).push(somme); n++; }
-        somme = 0; notes = false;
+        // une mesure sans rien de visible (voix superposée absente) avance sans être comptée
+        if (notes) { const m = (mesures[base + n] ||= []); if (visible) m.push(somme); n++; }
+        somme = 0; notes = visible = false;
       };
       for (const e of v) {
         if (e.el_type === 'bar') {
@@ -141,6 +142,7 @@ export function mesuresFausses(tune, strict) {
         } else if (e.el_type === 'note' && e.duration) {
           if (e.startTriplet) mult = e.tripletMultiplier || 1;
           somme += e.duration * mult; notes = true;
+          if (e.rest?.type !== 'invisible') visible = true;
           if (e.endTriplet) mult = 1;
         }
       }
@@ -151,6 +153,7 @@ export function mesuresFausses(tune, strict) {
   }
   const faux = [];
   mesures.forEach((d, n) => {
+    if (!d.length) return;
     const egal = (a, b) => Math.abs(a - b) < 0.002;
     const accord = d.every((x) => egal(x, d[0]));
     const bord = !strict && (n === 0 || n === mesures.length - 1 || reprise.has(n));
