@@ -6,17 +6,19 @@
 <title>Mes partitions</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="same-origin">
+<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#7a1426">
 <link rel="icon" href="icone.png">
 <link rel="apple-touch-icon" href="icone.png">
 <meta name="apple-mobile-web-app-title" content="Partitions">
-<link rel="stylesheet" href="style.css?v=mydk88mb">
+<link rel="stylesheet" href="style.css?v=mydl5ag8">
 </head>
 <body>
 <header>
   <a id="maison" href="/" aria-label="Mes applis" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8M5 9.500V20h5v-6h4v6h5V9.500"/></svg></a>
   <button id="retour" hidden>← Mes partitions</button>
   <h1 id="titre">Mes partitions</h1>
+  <button id="lien" aria-label="Partager la bibliothèque" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3M7.500 7 12 2.500 16.500 7M8 10.500H5V21h14V10.500h-3"/></svg></button>
 </header>
 <main>
   <p id="alerte" role="alert" hidden></p>
@@ -28,7 +30,7 @@
   </form>
 
   <section id="bibliotheque" hidden>
-    <button id="deposer" class="bouton grand" hidden>Je dépose ma partition</button>
+    <button id="deposer" class="bouton grand" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Je dépose ma partition</button>
     <label for="recherche">Chercher un titre ou un compositeur</label>
     <input type="search" id="recherche" autocomplete="off" enterkeyhint="search">
     <div id="tri" role="group" aria-label="Ranger par">
@@ -36,7 +38,7 @@
     </div>
     <div id="liste"></div>
     <div id="attente" hidden><h2>Bientôt dans la bibliothèque</h2><ul id="deposees"></ul></div>
-    <div id="reglages" hidden><button id="regler" class="bouton clair">Régler le dépôt de partitions</button><button id="lien" class="bouton clair">Copier le lien à partager</button></div>
+    <div id="reglages" hidden><button id="regler" class="bouton clair">Régler le dépôt de partitions</button></div>
   </section>
 
   <section id="depot" hidden>
@@ -74,6 +76,6 @@
   </section>
 </main>
 <script src="lib/abcjs.js"></script>
-<script type="module" src="app.js?v=mydk88mb"></script>
+<script type="module" src="app.js?v=mydl5ag8"></script>
 </body>
 </html>

@@ -1,7 +1,7 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydk88mb';
-import { mettreEnPage, enPdf } from './rendu.js?v=mydk88mb';
-import * as depot from './depot.js?v=mydk88mb';
-import { dechiffrer } from './coffre.js?v=mydk88mb';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydl5ag8';
+import { mettreEnPage, enPdf } from './rendu.js?v=mydl5ag8';
+import * as depot from './depot.js?v=mydl5ag8';
+import { dechiffrer } from './coffre.js?v=mydl5ag8';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}) => Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props);
@@ -20,6 +20,7 @@ const TITRES = { depot: 'Je dépose ma partition', reglage: 'Régler le dépôt'
 const montrer = (vue) => {
   for (const v of ['entree', 'bibliotheque', 'partition', 'depot', 'merci', 'reglage']) $('#' + v).hidden = v !== vue;
   $('#retour').hidden = !['partition', 'depot', 'reglage'].includes(vue);
+  $('#lien').hidden = vue !== 'bibliotheque' || !memoire.lit('menu');   // pour Corentin seulement : le lien contient la clé du dépôt
   $('#titre').textContent = vue === 'partition' ? courante.titre : TITRES[vue] || 'Mes partitions';
 };
 
@@ -122,14 +123,17 @@ let jeton = null, pages = [], faites = new Set(), dossier = null, envoi = false;
 
 async function attente() {
   $('#deposer').hidden = !jeton;
-  $('#reglages').hidden = !memoire.lit('menu');
+  $('#reglages').hidden = !memoire.lit('menu') || !!jeton;
   $('#attente').hidden = true;
   if (!jeton) return;
   try {
     const d = await depot.enAttente(jeton);
     $('#deposees').replaceChildren(...d.map((x) => el('li', `${x.titre}, déposée le ${new Date(x.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`)));
     $('#attente').hidden = !d.length;
-  } catch (e) { console.error(e); }
+  } catch (e) {
+    console.error(e);
+    if (e.raison === 'jeton') $('#reglages').hidden = !memoire.lit('menu');   // clé refusée : le réglage revient
+  }
 }
 
 const neuf = () => { faites = new Set(); dossier = null; };
@@ -193,9 +197,10 @@ $('#reglage').onsubmit = async (e) => {
   } catch (x) { console.error(x); alerte(x.raison === 'jeton' ? "GitHub refuse ce jeton. Vérifiez qu'il donne accès au dépôt partitions-a-lire, avec « Contents : Read and write »." : x.message); }
   b.disabled = false; b.textContent = 'Vérifier';
 };
-$('#lien').onclick = async ({ target: b }) => {
-  try { await navigator.clipboard.writeText(adresse()); b.textContent = 'Lien copié'; } catch { prompt('Lien à partager', adresse()); }
-  setTimeout(() => { b.textContent = 'Copier le lien à partager'; }, 3000);
+$('#lien').onclick = async () => {
+  const url = adresse();
+  if (navigator.share && matchMedia('(pointer:coarse)').matches) return navigator.share({ title: 'Mes partitions', url }).catch(() => {});
+  try { await navigator.clipboard.writeText(url); alerte('Lien copié. Il ne reste plus qu\'à le coller dans un message.'); setTimeout(() => alerte(''), 5000); } catch { prompt('Lien à partager', url); }
 };
 
 $('#retour').onclick = () => history.back();
@@ -218,10 +223,14 @@ async function entrer(code) {
   try {
     const r = await fetch('partitions.bin', { cache: 'no-cache' });
     if (!r.ok) throw new Error(r.status);
-    biblio = await dechiffrer(new Uint8Array(await r.arrayBuffer()), code);
+    const paquet = new Uint8Array(await r.arrayBuffer()), garde = memoire.lit('code');
+    biblio = await dechiffrer(paquet, code).catch((e) => {
+      if (code !== duLien || !garde || garde === code) throw e;
+      return dechiffrer(paquet, code = garde);   // ancien lien ou ancienne icône, mais nouveau code déjà saisi sur l'appareil
+    });
   } catch (e) {
     montrer('entree');
-    if (e.name === 'OperationError') return alerte("Ce code n'est pas le bon. Rouvrez le lien qu'on vous a envoyé, ou recopiez le code.");
+    if (e.name === 'OperationError') return alerte("Ce code n'est pas le bon. Le code a peut-être changé : recopiez le nouveau.");
     console.error(e);
     return alerte('Les partitions ne se chargent pas. Vérifiez la connexion, puis rechargez la page.');
   }

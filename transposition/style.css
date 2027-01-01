@@ -1,50 +1,54 @@
-:root{color-scheme:light;--rouge:#7a1426;--encre:#1d1a1b;--gris:#5f585a;--fond:#f3f1f2;--trait:#cfc8ca}
+/* Mode sombre : suit le réglage de l'appareil. Les partitions restent sur une feuille claire, l'impression sur du blanc. */
+:root{color-scheme:light dark;--carte:#fff;--accent:#7a1426;--feuille:#fff;--or:#f3b942;--rouge:#7a1426;--encre:#1d1a1b;--gris:#5f585a;--fond:#f3f1f2;--trait:#cfc8ca}
+@media(prefers-color-scheme:dark){:root{--encre:#f5eff0;--gris:#b9adb0;--fond:#171214;--carte:#251d20;--trait:#4b3e42;--accent:#ffb4c0;--feuille:#f6f2ea}}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--fond);color:var(--encre);font:19px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
 header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;padding:calc(18px + env(safe-area-inset-top)) max(20px,calc(50vw - 480px)) 20px;color:#fff;background:repeating-linear-gradient(#0000 0 11px,#ffffff1c 11px 12px) 0 14px/100% 60px no-repeat,var(--rouge)}
-h1{margin:0;flex:1 1 260px;font-size:clamp(27px,7vw,38px);line-height:1.1;overflow-wrap:anywhere}
+#retour:not([hidden])~h1{flex-basis:260px}
+h1{margin:0;flex:1 1 150px;font-size:clamp(27px,7vw,38px);line-height:1.1;overflow-wrap:anywhere}
 h2{font-size:23px;line-height:1.25;margin:0 0 10px}
 header a,header button{display:grid;place-items:center;min-height:48px;min-width:48px;border:0;border-radius:12px;background:#ffffff26;color:#fff;font:inherit;font-weight:600;padding:0 14px;cursor:pointer}
-header a{padding:0}header svg{width:26px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
+#lien{padding:0;margin-inline-start:auto}header a{padding:0}header svg{width:26px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linejoin:round}
 main{max-width:1000px;margin:0 auto;padding:26px 20px calc(60px + env(safe-area-inset-bottom))}
 p{margin:10px 0;max-width:62ch}
-#alerte{background:#fff;border:2px solid #b3261e;border-radius:14px;padding:14px 18px;font-weight:600;max-width:none}
+#alerte{background:var(--carte);border:2px solid #b3261e;border-radius:14px;padding:14px 18px;font-weight:600;max-width:none}
 .bouton:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #2b6cb0;outline-offset:3px}
 .bouton{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:10px 22px;border:2px solid var(--rouge);border-radius:14px;background:var(--rouge);color:#fff;font:inherit;font-weight:650;text-align:center;cursor:pointer;text-decoration:none}
 .grand{min-height:72px;font-size:22px;padding-inline:30px}
-.clair{background:#fff;color:var(--rouge)}
+.clair{background:var(--carte);color:var(--accent);border-color:var(--accent)}
 button:disabled{opacity:.5;cursor:default}
 .ligne{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 0}
 #liste section{display:grid;gap:10px;margin:28px 0 0}#liste h2{margin:0}
-#liste button{display:block;width:100%;padding:18px 20px;border:1px solid var(--trait);border-radius:14px;background:#fff;color:inherit;font:inherit;text-align:start;cursor:pointer}
+#liste button{display:block;width:100%;padding:18px 20px;border:1px solid var(--trait);border-radius:14px;background:var(--carte);color:inherit;font:inherit;text-align:start;cursor:pointer}
 #liste b{display:block;font-size:21px;overflow-wrap:anywhere}#liste span{color:var(--gris)}
 #origine{font-size:21px;margin-top:0}
 #entree{display:grid;gap:14px;max-width:520px}
 #recherche{max-width:none}
 #tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-#tri button{min-height:52px;padding:4px 6px;border:2px solid var(--trait);border-radius:14px;background:#fff;color:inherit;font:inherit;font-size:17px;font-weight:600;line-height:1.2;cursor:pointer}
-#tri button[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:#fff}
-#deposer{width:100%;margin-bottom:26px}
+#tri button{min-height:52px;padding:4px 6px;border:2px solid var(--trait);border-radius:14px;background:var(--carte);color:inherit;font:inherit;font-size:17px;font-weight:600;line-height:1.2;cursor:pointer}
+#tri button[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:var(--fond)}
+#deposer{width:100%;margin-bottom:26px;gap:14px;background:var(--or);border-color:var(--or);color:#2a1606;box-shadow:0 3px 12px #0003}
+#deposer svg{flex:none;width:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
 #attente{margin-top:32px}#reglages{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
 #reglage{max-width:620px}#reglage .bouton,#envoi .bouton{margin-top:20px}#envoi label{margin-top:18px}#envoi .bouton{width:100%;max-width:520px}
 #fichiers{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
 label.bouton{display:flex;margin:0;max-width:520px}
 #pages{list-style:none;padding:0;margin:20px 0 0;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
-#pages li{background:#fff;border:1px solid var(--trait);border-radius:14px;padding:10px;font-weight:600}
+#pages li{background:var(--carte);border:1px solid var(--trait);border-radius:14px;padding:10px;font-weight:600}
 #pages img{display:block;width:100%;height:190px;object-fit:contain}#pages p{overflow-wrap:anywhere;font-weight:400}
-#pages button{width:100%;min-height:46px;margin-top:8px;border:1px solid var(--trait);border-radius:10px;background:#fff;color:var(--rouge);font:inherit;font-size:17px;cursor:pointer}
+#pages button{width:100%;min-height:46px;margin-top:8px;border:1px solid var(--trait);border-radius:10px;background:var(--carte);color:var(--accent);font:inherit;font-size:17px;cursor:pointer}
 #tons{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:14px 0 18px}
-#tons button{min-height:76px;padding:6px 4px;border:2px solid var(--trait);border-radius:14px;background:#fff;color:inherit;font:inherit;font-weight:600;line-height:1.25;cursor:pointer}
+#tons button{min-height:76px;padding:6px 4px;border:2px solid var(--trait);border-radius:14px;background:var(--carte);color:inherit;font:inherit;font-weight:600;line-height:1.25;cursor:pointer}
 #tons button[aria-pressed=true]{background:var(--rouge);border-color:var(--rouge);color:#fff}
 @media(max-width:560px){#tons button{font-size:16px;min-height:70px}#partition .bouton{flex:1 1 100%}}
 label{display:block;font-weight:600;margin-bottom:6px}
-select,input{width:100%;max-width:520px;min-height:56px;padding:0 14px;border:2px solid var(--trait);border-radius:14px;background:#fff;color:inherit;font:inherit}
-#verifier{margin-top:28px;border:2px solid #c2570c;border-radius:16px;padding:18px 20px;background:#fff}
+select,input{width:100%;max-width:520px;min-height:56px;padding:0 14px;border:2px solid var(--trait);border-radius:14px;background:var(--carte);color:inherit;font:inherit}
+#verifier{margin-top:28px;border:2px solid #c2570c;border-radius:16px;padding:18px 20px;background:var(--carte)}
 #doutes{margin:0;padding-inline-start:22px}#doutes li{margin:8px 0}#doutes .note{list-style:none;color:var(--gris)}
 #feuilles{margin-top:28px}
-.feuille{background:#fff;box-shadow:0 2px 14px #0002;margin-bottom:16px;color:#000}.feuille svg{display:block;width:100%;height:auto}
+.feuille{background:var(--feuille);box-shadow:0 2px 14px #0002;margin-bottom:16px;color:#000}.feuille svg{display:block;width:100%;height:auto}
 .doute{color:#c2570c;fill:#c2570c}.doute path{fill:#c2570c}
 .atelier{position:absolute;left:-9999px;top:0;width:1200px;color:#000}
 @page{size:A4;margin:0}
-@media print{header,#alerte,#origine,#commandes,#verifier{display:none!important}body{background:#fff}main{padding:0;max-width:none}#feuilles{margin:0}.feuille{box-shadow:none;margin:0;width:210mm;height:296.500mm;overflow:hidden;break-after:page}.feuille:last-child{break-after:auto}.doute,.doute path{color:#000;fill:#000}}
+@media print{header,#alerte,#origine,#commandes,#verifier{display:none!important}body,.feuille{background:#fff!important}main{padding:0;max-width:none}#feuilles{margin:0}.feuille{box-shadow:none;margin:0;width:210mm;height:296.500mm;overflow:hidden;break-after:page}.feuille:last-child{break-after:auto}.doute,.doute path{color:#000;fill:#000}}
