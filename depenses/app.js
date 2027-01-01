@@ -1,6 +1,20 @@
 // L'affichage. Les règles de calcul, de fusion et de chiffrement sont dans donnees.js.
-import { RYTHMES, dechiffrer, defaut, fusionner, manque, modifier, parMois, prelevements } from './donnees.js';
-import { logo } from './logos.js';
+import { RYTHMES, dechiffrer, defaut, fusionner, manque, modifier, parMois, prelevements } from './donnees.js?v=myde5c7u';
+import { logo } from './logos.js?v=myde5c7u';
+
+const VERSION = 'myde5c7u'; // écrite par « outil.mjs version », comme les ?v=
+// Le navigateur garde les fichiers dix minutes : si la page et ce fichier ne sont pas de la même version,
+// on redemande la page au site, une seule fois. Les données de l'appareil ne sont pas touchées.
+async function verifierVersion() {
+  if (document.documentElement.dataset.version == VERSION) return;
+  const cle = 'depenses.rechargee';
+  if (sessionStorage.getItem(cle) == VERSION) return;
+  sessionStorage.setItem(cle, VERSION);
+  await fetch(location.pathname, { cache: 'reload' });
+  location.reload();
+  await new Promise(() => {});
+}
+await verifierVersion().catch(() => {});
 
 const $ = (s) => document.querySelector(s);
 const TYPES = {

@@ -1,3 +1,5 @@
+// Avant de publier une modification de index.html, style.css ou d'un .js :
+//   node depenses/outil.mjs version                            change le numéro de version partout
 // Modifier les données chiffrées :
 //   CODE=… node depenses/outil.mjs ouvrir /tmp/depenses.json   écrit les données en clair, HORS du dépôt
 //   CODE=… node depenses/outil.mjs fermer /tmp/depenses.json   vérifie, date ce qui a changé et rechiffre
@@ -5,6 +7,16 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { relative, resolve } from 'node:path';
 import { chiffrer, dechiffrer, defaut, modifier } from './donnees.js';
+
+if (process.argv[2] == 'version') {
+  const v = Date.now().toString(36);
+  for (const nom of ['index.html', 'app.js']) {
+    const f = new URL(nom, import.meta.url);
+    writeFileSync(f, readFileSync(f, 'utf8').replace(/(\?v=|data-version="|const VERSION = ')\w+/g, `$1${v}`));
+  }
+  console.log('Version', v);
+  process.exit();
+}
 
 const bin = new URL('donnees.bin', import.meta.url);
 const depot = new URL('..', import.meta.url).pathname;
