@@ -1,5 +1,6 @@
 // L'affichage. Les règles de calcul, de fusion et de chiffrement sont dans donnees.js.
 import { RYTHMES, dechiffrer, defaut, fusionner, manque, modifier, parMois, prelevements } from './donnees.js';
+import { logo } from './logos.js';
 
 const $ = (s) => document.querySelector(s);
 const TYPES = {
@@ -88,9 +89,27 @@ function quand(l) {
   const rythme = l.tous == 1 ? `Le ${jour} du mois` : `Le ${jour}, ${RYTHMES[l.tous].toLowerCase()}`;
   return l.note ? `${rythme} · ${l.note}` : rythme;
 }
+// Logo de la dépense : le sien, sinon celui reconnu d'après son nom, sinon son initiale
+function pastille(l) {
+  const e = h('i', { class: l.type, 'aria-hidden': 'true' });
+  const connu = !l.logo && logo(l.nom);
+  if (l.logo) e.append(h('img', { src: l.logo, alt: '' }));
+  else if (connu) {
+    const dessin = picto('');
+    dessin.setAttribute('viewBox', connu.cadre);
+    dessin.innerHTML = connu.dessin; // vient de logos.js, jamais d'une saisie
+    if (connu.fond) {
+      e.classList.add('marque');
+      e.style.background = connu.fond;
+      e.style.color = connu.couleur;
+    }
+    e.append(dessin);
+  } else e.textContent = [...l.nom][0].toUpperCase();
+  return e;
+}
 const rangee = (l, detail = quand(l)) =>
   h('button', { class: 'ligne' + (l.pause ? ' pause' : ''), onclick: () => ouvrirFiche(l) },
-    h('i', { class: l.type, 'aria-hidden': 'true' }, [...l.nom][0].toUpperCase()),
+    pastille(l),
     h('div', null, h('b', null, l.nom), detail && h('span', null, detail)),
     h('em', null, l.montant == null ? '–' : euros(l.montant), l.tous > 1 && l.montant != null && h('span', null, `${euros(parMois(l))} / mois`)),
   );

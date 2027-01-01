@@ -1,7 +1,7 @@
 // Les données et leurs règles, sans rien d'affiché. Partagé entre le site (app.js) et outil.mjs.
 
 // Une ligne : { id, champs…, maj: { champ: date du dernier changement } }
-export const CHAMPS = ['type', 'nom', 'montant', 'jour', 'tous', 'mois', 'pause', 'note', 'supprime'];
+export const CHAMPS = ['type', 'nom', 'montant', 'jour', 'tous', 'mois', 'pause', 'note', 'logo', 'supprime'];
 export const RYTHMES = { 1: 'Tous les mois', 2: 'Tous les 2 mois', 3: 'Tous les 3 mois', 6: 'Tous les 6 mois', 12: 'Tous les ans' };
 const TOURS = 600000;
 
@@ -49,6 +49,7 @@ export function defaut(lignes) {
     if (l.jour != null && !entier(l.jour, 1, 31)) return qui + 'jour incorrect';
     if (!RYTHMES[l.tous]) return qui + 'rythme inconnu';
     if (l.mois != null && !entier(l.mois, 1, 12)) return qui + 'mois incorrect';
+    if (l.logo != null && !/^data:image\/(svg\+xml|png|webp|jpeg);base64,/.test(l.logo)) return qui + 'logo incorrect';
     if (l.note != null && typeof l.note != 'string') return qui + 'note incorrecte';
   }
   return '';

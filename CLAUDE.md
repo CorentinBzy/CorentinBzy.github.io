@@ -24,6 +24,7 @@ Calendrier des abonnements et des frais fixes : ce qui sera prélevé, combien, 
 - Ce que Corentin change dans l'appli reste sur son appareil (`depenses.lignes` dans localStorage) et n'arrive jamais dans le dépôt. À chaque ouverture, l'appli y fusionne `donnees.bin` : champ par champ, le changement le plus récent gagne.
 - Mettre à jour à sa demande : `git pull`, `CODE=… node depenses/outil.mjs ouvrir /tmp/depenses.json`, modifier, puis la même commande avec `fermer`, et publier. Une ligne qu'il a ajoutée lui-même n'y figure pas : ne pas la recréer (doublon), lui demander sa sauvegarde (Réglages) ou de la modifier dans l'appli.
 - Une ligne : `id`, `type` (`abonnement`, `fixe`), `nom`, `montant`, `jour` (31 = dernier jour des mois courts), `tous` (1, 2, 3, 6 ou 12 mois), `mois` (un mois prélevé, si `tous` > 1), `pause`, `note`. Sans montant, jour ou mois, elle va dans « À vérifier ». Le total par mois répartit les dépenses non mensuelles et ignore les pauses.
+- Logos (voulus par Corentin, plutôt que des initiales) : `logos.js` les reconnaît d'après le nom. C'est un catalogue large et public, qui ne doit pas dire ce que Corentin a : ne jamais y ajouter un logo juste après qu'il a pris un abonnement. Un logo manquant va dans sa ligne, champ `logo` (image en `data:image/…;base64,`, petite), donc chiffré. Sans logo : pictogramme pour les dépenses courantes, sinon l'initiale.
 - Pas de lien avec la banque. Design épuré : abonnements en ambre, frais fixes en bleu.
 
 ## Généalogie (`/genealogie/`)
