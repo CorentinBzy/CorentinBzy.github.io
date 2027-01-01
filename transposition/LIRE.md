@@ -13,6 +13,15 @@ Les partitions déposées par sa grand-mère sont dans le dépôt privé `Corent
 
 Rien d'une partition (ni titre, ni notes) ne doit apparaître en clair dans le dépôt ou les messages de commit.
 
+## Passage automatique
+
+Une tâche planifiée (« Partitions », une fois par jour, accord de Corentin du 02/01/2027) regarde s'il y a un nouveau dépôt. Boîte vide : elle s'arrête tout de suite, sans rien écrire.
+
+- 5 pages lues au maximum par passage, le morceau le plus ancien d'abord.
+- Morceau plus long que ce qui reste : garder les pages déjà lues dans le dépôt privé, `a-lire/<dossier>/lecture/` (`page-01.abc`… et `etat.json` : tonalité et doutes de chaque page), et reprendre là au passage suivant. Publier dans la bibliothèque seulement quand toutes les pages sont lues.
+- Photo illisible : ne pas deviner, laisser le dossier, le noter dans `etat.json` pour ne pas la relire chaque jour, et dire à Corentin laquelle refaire.
+- Corentin peut toujours demander de lire tout de suite, sans limite de pages.
+
 ## Méthode
 
 1. Repère les systèmes, les portées, les clés, l'armure, la mesure.

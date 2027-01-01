@@ -89,6 +89,7 @@ Bibliothèque de partitions pour la grand-mère de Corentin, surtout sur son té
 
 - Fonctionnement choisi par Corentin (01/01/2027) : il donne les photos, Claude lit la partition **une seule fois** dans un fil, puis elle est disponible dans toutes les tonalités, gratuitement. Pas de clé API payante dans le site.
 - **Ajouter une partition : suivre `transposition/LIRE.md`.**
+- Nouveaux dépôts : vérifiés une fois par jour par la tâche planifiée « Partitions » (voir LIRE.md, « Passage automatique »).
 - Le dépôt est public et des partitions peuvent être protégées : rien en clair (ni titre, ni notes, ni photo), ni dans les fichiers, ni dans les messages de commit. Le code n'est jamais écrit dans le dépôt.
 - `partitions.bin` : la bibliothèque chiffrée. `coffre.js` : chiffrement, partagé avec `outil.mjs`. `musique.js` : transposition exacte (décalage de lettres et de demi-tons, armure comprise) et contrôle des temps par mesure. `rendu.js` : gravure ABCJS, feuilles A4, PDF. `app.js` : bibliothèque et affichage. `lib/` : ABCJS 6.7.3 (MIT), copié tel quel.
 - « Je dépose ma partition » (voulu par Corentin, 01/01/2027) : `depot.js` envoie les photos dans le dépôt privé `CorentinBzy/partitions-a-lire`, par l'API GitHub. Le jeton (limité à ce seul dépôt, Contents en écriture) est saisi par Corentin dans l'appli (« Régler le dépôt », visible seulement depuis le menu, et seulement sans clé ou si GitHub la refuse) et voyage dans le lien partagé : `#CODE~JETON`. Jamais dans ce dépôt public. Sans jeton, le bouton n'apparaît pas.
