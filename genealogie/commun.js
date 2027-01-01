@@ -93,7 +93,8 @@ export const trie = (cles) => cles.sort((a, b) => (generation[a] ?? 99) - (gener
 // Une nuance par nom de famille, choisie dans reglages.json ; un nom nouveau en reçoit une du même côté
 export function nuance(nom, c) {
   let t = D.reglages.couleurs[nom];
-  if (!t) {
+  // deux familles sans lien peuvent porter le même nom : la teinte réglée ne vaut que de son côté (bleus au-delà de 180)
+  if (!t || t[2] > 180 != (c == 'B')) {
     const h = [...nom].reduce((s, x) => (s * 31 + x.charCodeAt(0)) % 997, 7);
     t = [0.82, 0.08, c == 'B' ? 190 + (h % 95) : 15 + (h % 85)];
   }
