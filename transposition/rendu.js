@@ -1,5 +1,6 @@
 // De la notation ABC aux pages A4 : gravure (ABCJS), mise en page, PDF.
-import { mesuresFausses } from './musique.js?v=mydlr7zv';
+import { mesuresFausses } from './musique.js?v=mydm2as6';
+import { lireNotes } from './notes.js?v=mydm2as6';
 
 const A4 = { l: 210, h: 297, marge: 12 };            // mm
 const UTILE = (A4.h - 2 * A4.marge) / (A4.l - 2 * A4.marge);
@@ -25,8 +26,31 @@ function graver(abc, largeur) {
   return { tune, svgs };
 }
 
+// Une seule mesure, en grand, pour la corriger. Renvoie aussi les dessins de chaque note, d'après leur numéro.
+export function graverMesure(abc, suite) {
+  const zone = document.createElement('div');
+  zone.className = 'atelier';
+  document.body.append(zone);
+  const [tune] = window.ABCJS.renderAbc(zone, abc, {
+    staffwidth: 250, add_classes: true, paddingtop: 6, paddingbottom: 6, paddingleft: 4, paddingright: 4,
+    format: { vocalfont: 'Georgia 13', annotationfont: 'Georgia 12 italic', gchordfont: 'Arial 13 bold', stretchlast: 1, measurenb: -1 },
+  });
+  zone.querySelectorAll('.abcjs-time-signature').forEach((e) => e.remove());
+  const svg = zone.querySelector('svg'), tetes = new Map();
+  const l = parseFloat(svg.getAttribute('width')), h = parseFloat(svg.getAttribute('height'));
+  svg.setAttribute('viewBox', `0 0 ${l} ${h}`);
+  svg.removeAttribute('width'); svg.removeAttribute('height'); svg.removeAttribute('style');
+  const dessins = tune.lines.flatMap((x) => (x.staff || []).flatMap((s) => s.voices.flat())).filter((x) => x.el_type === 'note' && x.abselem);
+  lireNotes(abc).notes.forEach((n, j) => {
+    const x = !n.petite && dessins.find((d) => d.startChar <= n.debut && n.debut < d.endChar);
+    if (x && x.rest?.type !== 'invisible') tetes.set(suite[j], x.abselem.elemset.filter((z) => z?.isConnected));
+  });
+  zone.remove();
+  return { svg, tetes, juste: !mesuresFausses(tune, true).length };
+}
+
 // Renvoie { feuilles: [<svg>…] par page A4, fausses: [n° de mesure] }
-export function mettreEnPage(abc, doutes = []) {
+export function mettreEnPage(abc, doutes = [], justes = []) {
   let r, total, larg;
   for (const l of LARGEURS) {
     r = graver(abc, l);
@@ -45,7 +69,7 @@ export function mettreEnPage(abc, doutes = []) {
     if (y + x.h > max && groupes.at(-1).length) { groupes.push([]); y = 0; }
     groupes.at(-1).push(x); y += x.h;
   }
-  const fausses = mesuresFausses(r.tune);
+  const fausses = mesuresFausses(r.tune).filter((n) => !justes.includes(n));
   const aVoir = new Set([...doutes, ...fausses]);
   return { fausses, feuilles: groupes.map((g) => feuille(g, larg, aVoir)) };
 }

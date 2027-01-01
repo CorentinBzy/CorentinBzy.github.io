@@ -5,16 +5,17 @@ const COTE = 3200;      // plus grand côté d'une photo envoyée
 
 const erreur = (message, raison) => Object.assign(new Error(message), { raison });
 
-async function appel(jeton, chemin, options = {}) {
+async function appel(jeton, chemin, { exact, ...options } = {}) {
   let r;
   try {
     r = await fetch(API + chemin.split('/').map(encodeURIComponent).join('/'), {
       cache: 'no-store', ...options,
       headers: { Authorization: 'Bearer ' + jeton, Accept: 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' },
     });
-  } catch { throw erreur("L'envoi a été coupé. Vérifiez la connexion, puis touchez encore « Envoyer ».", 'reseau'); }
+  } catch { throw erreur("L'envoi a été coupé. Vérifiez la connexion, puis réessayez.", 'reseau'); }
   if (r.status === 404 && !options.method) return [];        // rien en attente, ou dépôt encore vide
   if ([401, 403, 404].includes(r.status)) throw erreur("Le dépôt de partitions ne marche plus. Prévenez la personne qui vous a donné le lien.", 'jeton');
+  if (exact && [409, 422].includes(r.status)) throw erreur("Quelqu'un d'autre corrige cette partition en même temps. Réessayez dans un instant.", 'conflit');
   if (r.status === 422 && options.method === 'PUT') return {};   // déjà arrivé lors d'un envoi coupé
   if (!r.ok) throw erreur("L'envoi n'a pas marché. Réessayez dans quelques minutes.", 'panne');
   return r.json();
@@ -26,6 +27,8 @@ const enBase64 = (blob) => new Promise((ok, non) => {
   f.onerror = () => non(erreur('Ce fichier ne peut pas être ouvert.'));
   f.readAsDataURL(blob);
 });
+
+const lireJson = (r) => JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\s/g, '')), (x) => x.charCodeAt(0))));
 
 async function ecrire(jeton, chemin, blob) {
   const content = await enBase64(blob);
@@ -82,9 +85,35 @@ export async function enAttente(jeton) {
 export async function complet(jeton) {
   const [attente, lues, r] = await Promise.all(['a-lire', 'lues', 'reglages.json'].map((x) => appel(jeton, x)));
   const reglages = { parJour: 20, message: 'Les partitions du jour ont déjà été déposées. Revenez demain !' };
-  try { if (r.content) Object.assign(reglages, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\s/g, '')), (x) => x.charCodeAt(0))))); } catch (e) { console.error(e); }
+  try { if (r.content) Object.assign(reglages, lireJson(r)); } catch (e) { console.error(e); }
   const jour = nouveauDossier('').slice(0, 10);
   return [...attente, ...lues].filter((x) => x.type === 'dir' && x.name.startsWith(jour)).length < reglages.parJour ? null : reglages;
+}
+
+// --- Corrections : un fichier par partition, `corrections/<id>.json`. L'historique du dépôt garde chaque version. ---
+
+const ouCorrections = (id) => `corrections/${id}.json`;
+export async function lireCorrections(jeton, id) {
+  const r = await appel(jeton, ouCorrections(id));
+  try { return r.content ? lireJson(r) : {}; } catch (e) { console.error(e); return {}; }
+}
+// Relit la dernière version, y applique le changement et l'écrit ; recommence si quelqu'un a écrit entre-temps
+export async function modifierCorrections(jeton, id, changer) {
+  for (let essai = 0; ; essai++) {
+    const r = await appel(jeton, ouCorrections(id));
+    let tout = {};
+    try { if (r.content) tout = lireJson(r); } catch (e) { console.error(e); }
+    changer(tout);
+    const content = await enBase64(new Blob([JSON.stringify(tout, null, 1)]));
+    try {
+      await appel(jeton, ouCorrections(id), { exact: true, method: 'PUT', body: JSON.stringify({ message: 'Correction', content, ...(r.sha && { sha: r.sha }) }) });
+      return tout;
+    } catch (e) { if (e.raison !== 'conflit' || essai > 2) throw e; }
+  }
+}
+export async function envoyerSignalement(jeton, s) {
+  const nom = new Date().toISOString().replace(/[:.]/g, '') + '-' + Math.random().toString(36).slice(2, 6);
+  await ecrire(jeton, `signalements/${nom}.json`, new Blob([JSON.stringify({ ...s, depose: new Date().toISOString() }, null, 1)]));
 }
 
 // Réglage : vérifie que le jeton peut vraiment écrire, puis efface l'essai

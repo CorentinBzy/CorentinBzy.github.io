@@ -11,7 +11,7 @@
 <link rel="icon" href="icone.png">
 <link rel="apple-touch-icon" href="icone.png">
 <meta name="apple-mobile-web-app-title" content="Partitions">
-<link rel="stylesheet" href="style.css?v=mydlr7zv">
+<link rel="stylesheet" href="style.css?v=mydm2as6">
 </head>
 <body>
 <header>
@@ -55,6 +55,25 @@
 
   <section id="merci" hidden><h2>C'est envoyé, merci !</h2><p>La partition apparaîtra dans la bibliothèque quand elle aura été recopiée. Cela peut prendre quelques jours.</p><button id="fini" class="bouton grand">Revenir à mes partitions</button></section>
 
+  <section id="correction" hidden>
+    <div id="mesures"><button id="mesure-avant" aria-label="Mesure précédente">←</button><h2 id="mesure-nom"></h2><button id="mesure-apres" aria-label="Mesure suivante">→</button></div>
+    <div id="doute-mesure" hidden><p></p><button id="juste" class="bouton clair">C'est juste</button></div>
+    <p id="aide" role="status"></p>
+    <div id="loupe"></div>
+    <div id="outils" hidden>
+      <div id="accord"><h3>Quelle note de l'accord ?</h3><div class="choix"></div></div>
+      <div id="hauteur">
+        <div class="choix deux"><button id="plus-haut">↑ Plus haut</button><button id="plus-bas">↓ Plus bas</button></div>
+        <div id="signes" class="choix"><button data-signe="^">♯ dièse</button><button data-signe="_">♭ bémol</button><button data-signe="=">♮ bécarre</button><button data-signe="">sans signe</button></div>
+      </div>
+      <h3>Durée</h3>
+      <div id="durees" class="choix"><button data-duree="1">ronde</button><button data-duree="0.5">blanche</button><button data-duree="0.25">noire</button><button data-duree="0.125">croche</button><button data-duree="0.0625">double croche</button><button data-duree="0.03125">triple croche</button><button id="pointee">pointée</button><button id="enlever">enlever la note</button></div>
+    </div>
+    <p id="compte" hidden>Attention, le compte des temps ne tombe pas juste dans cette mesure. Vérifiez la durée des notes.</p>
+    <div class="ligne"><button id="garder" class="bouton grand">Enregistrer</button><button id="defaire" class="bouton clair">Défaire</button><button id="origine-mesure" class="bouton clair" hidden>Remettre la mesure d'origine</button></div>
+    <form id="signaler"><label for="message">Trop compliqué ? Expliquez l'erreur avec vos mots</label><textarea id="message" rows="3" maxlength="500"></textarea><button class="bouton clair">Envoyer le message</button></form>
+  </section>
+
   <section id="complet" hidden><h2>Oh là là, quel succès !</h2><p id="complet-message"></p><a id="appeler" class="bouton grand" hidden></a></section>
 
   <form id="reglage" hidden>
@@ -73,11 +92,14 @@
       <select id="choix"></select>
       <div class="ligne"><button id="imprimer" class="bouton grand">Imprimer</button><button id="pdf" class="bouton clair">Enregistrer le PDF</button><button id="favori" class="bouton clair" aria-pressed="false"></button></div>
     </div>
+    <p id="bravo" role="status" hidden></p>
+    <div id="choisir-mesure" hidden><b>Touchez la mesure à corriger</b><button>Annuler</button></div>
     <div id="feuilles"></div>
+    <button id="corriger" class="bouton clair" hidden>Corriger une erreur</button>
     <div id="verifier"><h2>À vérifier en jouant</h2><p>La partition a été recopiée automatiquement : une note peut être fausse. Si quelque chose sonne mal, regardez l'original.</p><ul id="doutes"></ul></div>
   </section>
 </main>
 <script src="lib/abcjs.js"></script>
-<script type="module" src="app.js?v=mydlr7zv"></script>
+<script type="module" src="app.js?v=mydm2as6"></script>
 </body>
 </html>

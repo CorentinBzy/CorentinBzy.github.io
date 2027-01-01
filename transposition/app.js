@@ -1,10 +1,11 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydlr7zv';
-import { mettreEnPage, enPdf } from './rendu.js?v=mydlr7zv';
-import * as depot from './depot.js?v=mydlr7zv';
-import { dechiffrer } from './coffre.js?v=mydlr7zv';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydm2as6';
+import { mettreEnPage, enPdf } from './rendu.js?v=mydm2as6';
+import * as depot from './depot.js?v=mydm2as6';
+import * as corriger from './corriger.js?v=mydm2as6';
+import { dechiffrer } from './coffre.js?v=mydm2as6';
 
 const $ = (s) => document.querySelector(s);
-const el = (nom, texte, props = {}) => Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props);
+const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };
 const memoire = {
   lit(k, d) { try { return JSON.parse(localStorage.getItem('partitions.' + k)) ?? d; } catch { return d; } },
   ecrit(k, v) { try { localStorage.setItem('partitions.' + k, JSON.stringify(v)); } catch {} },
@@ -16,10 +17,11 @@ const favoris = new Set(memoire.lit('favoris', []));
 const tons = memoire.lit('tons', {});       // dernière tonalité choisie, par partition
 
 const alerte = (t) => { $('#alerte').textContent = t || ''; $('#alerte').hidden = !t; };
-const TITRES = { depot: 'Je dépose ma partition', complet: 'Je dépose ma partition', reglage: 'Régler le dépôt' };
+const TITRES = { depot: 'Je dépose ma partition', complet: 'Je dépose ma partition', reglage: 'Régler le dépôt', correction: 'Corriger une erreur' };
 const montrer = (vue) => {
-  for (const v of ['entree', 'bibliotheque', 'partition', 'depot', 'merci', 'complet', 'reglage']) $('#' + v).hidden = v !== vue;
-  $('#retour').hidden = !['partition', 'depot', 'complet', 'reglage'].includes(vue);
+  for (const v of ['entree', 'bibliotheque', 'partition', 'depot', 'merci', 'complet', 'reglage', 'correction']) $('#' + v).hidden = v !== vue;
+  $('#retour').hidden = !['partition', 'depot', 'complet', 'reglage', 'correction'].includes(vue);
+  $('#retour').textContent = vue === 'correction' ? '← La partition' : '← Mes partitions';
   $('#lien').hidden = vue !== 'bibliotheque';
   $('#titre').textContent = vue === 'partition' ? courante.titre : TITRES[vue] || 'Mes partitions';
 };
@@ -64,11 +66,14 @@ $('#tri').onclick = (e) => { const b = e.target.closest('button'); if (b) { tri 
 // --- Une partition ---
 
 function ouvrir(p) {
+  dire('');
   courante = p; c = tons[p.id] || 0;
   alerte('');
   montrer('partition');
+  choisir(false);
   afficher();
   scrollTo(0, 0);
+  if (jeton) corriger.charger(jeton, p).then((nouveau) => { if (nouveau && courante === p && !$('#partition').hidden) afficher(); }).catch((e) => console.error(e));
 }
 
 function afficher() {
@@ -83,16 +88,57 @@ function afficher() {
   $('#favori').textContent = aime ? '★ Dans mes préférées' : '☆ Ajouter à mes préférées';
   $('#favori').setAttribute('aria-pressed', aime);
 
+  $('#corriger').hidden = !jeton;
   const doutes = [];
   $('#feuilles').replaceChildren(...p.pages.flatMap((x, i) => {
-    const { feuilles, fausses } = mettreEnPage(transposer(x.abc, c), x.doutes.map((z) => z.mesure));
-    const tous = [...x.doutes, ...fausses.filter((m) => !x.doutes.some((z) => z.mesure === m)).map((m) => ({ mesure: m, texte: 'le compte des temps ne tombe pas juste' }))];
-    tous.sort((a, b) => a.mesure - b.mesure).forEach((z) => doutes.push(el('li', `${p.pages.length > 1 ? `Page ${i + 1}, mesure` : 'Mesure'} ${z.mesure} : ${z.texte}`)));
-    return feuilles.map((f) => { const w = el('div', '', { className: 'feuille' }); w.append(f); return w; });
+    const { abc, justes } = corriger.pageCorrigee(p, i), vus = x.doutes.filter((z) => !justes.includes(z.mesure));
+    const { feuilles, fausses } = mettreEnPage(transposer(abc, c), vus.map((z) => z.mesure), justes);
+    const tous = [...vus, ...fausses.filter((m) => !vus.some((z) => z.mesure === m)).map((m) => ({ mesure: m, texte: 'le compte des temps ne tombe pas juste' }))];
+    tous.sort((a, b) => a.mesure - b.mesure).forEach((z) => doutes.push(el('li', `${p.pages.length > 1 ? `Page ${i + 1}, mesure` : 'Mesure'} ${z.mesure} : ${z.texte}`, {}, jeton && boutonsDoute(i, z.mesure))));
+    return feuilles.map((f) => { const w = el('div', '', { className: 'feuille' }); w.append(f); w.dataset.page = i; return w; });
   }));
   if (doutes.length) doutes.push(el('li', 'Ces mesures sont en orange à l\'écran, mais en noir sur le papier.', { className: 'note' }));
   $('#doutes').replaceChildren(...doutes);
 }
+
+// --- Corriger : toucher une mesure sur la partition, ou passer par la liste des doutes ---
+
+function boutonsDoute(i, mesure) {
+  const d = el('div'), ok = el('button', "C'est juste"), voir = el('button', 'Voir la mesure');
+  ok.onclick = async () => {
+    ok.disabled = true; ok.textContent = 'Envoi…'; alerte('');
+    try { await corriger.confirmer(jeton, courante, i, mesure); afficher(); } catch (x) { console.error(x); alerte(x.message); $('#alerte').scrollIntoView({ block: 'center' }); ok.disabled = false; ok.textContent = "C'est juste"; }
+  };
+  voir.onclick = () => ouvrirMesure(i, mesure);
+  d.append(ok, voir);
+  return d;
+}
+function choisir(oui) {
+  $('#partition').classList.toggle('choisir', oui);
+  $('#choisir-mesure').hidden = !oui;
+  if (oui) { $('#feuilles').scrollIntoView(); }
+}
+function ouvrirMesure(i, n) {
+  choisir(false);
+  history.pushState({ vue: 'correction' }, '');
+  alerte(''); montrer('correction'); scrollTo(0, 0);
+  corriger.ouvrirMesure(jeton, courante, i, n, c, { alerte: (t) => { alerte(t); if (t) $('#alerte').scrollIntoView({ block: 'center' }); }, fini: (merci) => { aDire = merci; history.back(); } });
+}
+let aDire = '';
+function dire(t) { $('#bravo').textContent = t; $('#bravo').hidden = !t; }
+$('#corriger').onclick = () => choisir(true);
+$('#choisir-mesure button').onclick = () => choisir(false);
+$('#feuilles').onclick = (e) => {
+  const page = e.target.closest('.feuille');
+  if (!page || !$('#partition').classList.contains('choisir')) return;
+  let mieux = null, d = Infinity;
+  for (const n of page.querySelectorAll('.abcjs-note, .abcjs-rest')) {
+    const r = n.getBoundingClientRect(), z = Math.hypot((r.left + r.right) / 2 - e.clientX, ((r.top + r.bottom) / 2 - e.clientY) / 2);
+    if (z < d) { d = z; mieux = n; }
+  }
+  const m = mieux?.getAttribute('class').match(/abcjs-mm(\d+)/);
+  if (m) ouvrirMesure(+page.dataset.page, +m[1] + 1);
+};
 
 const changer = (n) => { c = n; tons[courante.id] = c; memoire.ecrit('tons', tons); afficher(); };
 $('#tons').onclick = (e) => { const b = e.target.closest('button'); if (b) changer(+b.dataset.c); };
@@ -219,13 +265,17 @@ $('#lien').onclick = async () => {
   try { await navigator.clipboard.writeText(url); b.classList.add('copie'); clearTimeout(b.fin); b.fin = setTimeout(() => b.classList.remove('copie'), 1400); } catch { prompt('Lien à partager', url); }
 };
 
-$('#retour').onclick = () => history.back();
+$('#retour').onclick = () => { if ($('#correction').hidden || !corriger.enCours() || confirm('Quitter sans enregistrer la correction ?')) history.back(); };
 addEventListener('popstate', (e) => {
   if (!memoire.lit('code')) return;
   const p = biblio.find((x) => x.id === e.state?.id);
+  if (p && p === courante && !$('#correction').hidden) {            // retour de correction : rester au même endroit
+    montrer('partition'); alerte(''); afficher(); dire(aDire); aDire = '';
+    return $('#bravo').hidden ? $('#feuilles').scrollIntoView() : $('#bravo').scrollIntoView({ block: 'center' });
+  }
   if (p) return ouvrir(p);
   alerte('');
-  if (e.state?.vue) return montrer(e.state.vue);
+  if (e.state?.vue && (e.state.vue !== 'correction' || courante)) return montrer(e.state.vue);
   history.replaceState(null, '', adresse());
   montrer('bibliotheque'); lister(); attente();
 });

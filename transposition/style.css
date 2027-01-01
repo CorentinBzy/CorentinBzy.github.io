@@ -51,6 +51,24 @@ select,input{width:100%;max-width:520px;min-height:56px;padding:0 14px;border:2p
 .doute{color:#c2570c;fill:#c2570c}.doute path{fill:#c2570c}
 .atelier{position:absolute;left:-9999px;top:0;width:1200px;color:#000}
 @page{size:A4;margin:0}
+/* Corriger */
+#bravo{border:2px solid #2f7d4f;border-radius:14px;padding:14px 18px;background:var(--carte);font-weight:600;max-width:none}
+#corriger{width:100%;max-width:520px}
+#choisir-mesure{position:sticky;top:8px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:20px 0;padding:12px 16px;border-radius:14px;background:var(--or);color:#2a1606;box-shadow:0 3px 12px #0004}
+.choisir #feuilles{cursor:pointer;scroll-margin-top:90px}.choisir .feuille{outline:3px solid var(--or)}
+#choisir-mesure button,#doutes button,.choix button,#mesures button{min-height:50px;padding:4px 14px;border:2px solid var(--trait);border-radius:12px;background:var(--carte);color:var(--encre);font:inherit;font-size:18px;font-weight:600;cursor:pointer}
+#choisir-mesure button{flex:none}
+#doutes li>div{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+#mesures{display:flex;align-items:center;justify-content:space-between;gap:12px}#mesures h2{margin:0}#mesures button{min-width:58px}
+#correction h3{font-size:19px;margin:20px 0 8px}
+#loupe{background:var(--feuille);color:#000;border-radius:14px;padding:8px;cursor:pointer;max-width:620px}#loupe svg{display:block;width:100%;height:auto;max-height:60vh}
+.choisie,.choisie path{fill:#1459c7;color:#1459c7}
+.choix{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:10px;max-width:620px}.choix.deux{grid-template-columns:1fr 1fr}
+.choix button{padding:4px 6px}.choix button[aria-pressed=true]{background:#1459c7;border-color:#1459c7;color:#fff}
+#compte{color:var(--accent);font-weight:600}
+#doute-mesure{border:2px solid #c2570c;border-radius:14px;padding:6px 16px 16px;margin:16px 0;background:var(--carte)}
+#signaler{margin-top:36px;max-width:620px}#signaler .bouton{margin-top:12px}
+textarea{width:100%;padding:12px 14px;border:2px solid var(--trait);border-radius:14px;background:var(--carte);color:inherit;font:inherit}
 /* Flèche de partage : pression douce et onde transparente */
 #lien{position:relative;-webkit-tap-highlight-color:transparent}
 #lien::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none}
@@ -60,4 +78,4 @@ select,input{width:100%;max-width:520px;min-height:56px;padding:0 14px;border:2p
 @keyframes presse{30%{transform:scale(.86)}}
 @keyframes onde{0%{opacity:.45;transform:scale(.6)}100%{opacity:0;transform:scale(1.55)}}
 @media(prefers-reduced-motion:reduce){#lien.presse{animation:none}#lien.presse::after{animation-name:lueur}@keyframes lueur{0%{opacity:.35}}}
-@media print{header,#alerte,#origine,#commandes,#verifier{display:none!important}body,.feuille{background:#fff!important}main{padding:0;max-width:none}#feuilles{margin:0}.feuille{box-shadow:none;margin:0;width:210mm;height:296.500mm;overflow:hidden;break-after:page}.feuille:last-child{break-after:auto}.doute,.doute path{color:#000;fill:#000}}
+@media print{header,#alerte,#origine,#commandes,#verifier,#corriger,#bravo,#choisir-mesure{display:none!important}body,.feuille{background:#fff!important}main{padding:0;max-width:none}#feuilles{margin:0}.feuille{box-shadow:none;margin:0;width:210mm;height:296.500mm;overflow:hidden;break-after:page}.feuille:last-child{break-after:auto}.doute,.doute path{color:#000;fill:#000}}

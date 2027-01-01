@@ -33,7 +33,7 @@ export function decalage(quintes, c) {
   return { quintes: n, d: (7 * c - (n - quintes)) / 12 };
 }
 
-function decalerNote(alter, lettre, octave, d, c) {
+export function decalerNote(alter, lettre, octave, d, c) {
   let i = LETTRES.indexOf(lettre.toUpperCase()) + (lettre >= 'a' ? 7 : 0);
   for (const o of octave) i += o === "'" ? 7 : -7;
   let j = i + d;
@@ -119,7 +119,7 @@ export function nomArmure(q) {
 // --- Contrôle : chaque mesure a-t-elle la bonne durée ? ---
 // `tune` : résultat de ABCJS. Renvoie les numéros de mesures (depuis 1) dont le compte est faux.
 
-export function mesuresFausses(tune) {
+export function mesuresFausses(tune, strict) {
   const f = tune.getMeterFraction();
   const attendu = f && f.den ? f.num / f.den : 0;
   const mesures = [];       // mesures[n] = [durées par voix], en continu sur la page
@@ -153,7 +153,7 @@ export function mesuresFausses(tune) {
   mesures.forEach((d, n) => {
     const egal = (a, b) => Math.abs(a - b) < 0.002;
     const accord = d.every((x) => egal(x, d[0]));
-    const bord = n === 0 || n === mesures.length - 1 || reprise.has(n);
+    const bord = !strict && (n === 0 || n === mesures.length - 1 || reprise.has(n));
     if (!accord || (attendu && !egal(d[0], attendu) && !bord)) faux.push(n + 1);
   });
   return faux;
