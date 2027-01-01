@@ -11,7 +11,7 @@
 <link rel="icon" href="icone.png">
 <link rel="apple-touch-icon" href="icone.png">
 <meta name="apple-mobile-web-app-title" content="Partitions">
-<link rel="stylesheet" href="style.css?v=mydm2as6">
+<link rel="stylesheet" href="style.css?v=mydmgpc2">
 </head>
 <body>
 <header>
@@ -83,23 +83,34 @@
   </form>
 
   <section id="partition" hidden>
-    <p id="origine"></p>
     <div id="commandes">
-      <div id="tons" role="group" aria-label="Transposer">
-        <button data-c="-2">1 ton<br>plus bas</button><button data-c="-1">½ ton<br>plus bas</button><button data-c="0">Ton<br>original</button><button data-c="1">½ ton<br>plus haut</button><button data-c="2">1 ton<br>plus haut</button>
+      <h1 id="p-titre"></h1>
+      <p id="origine"></p>
+      <div id="tonalite">
+        <div id="tons" role="group" aria-label="Transposer">
+          <button data-c="-2">1 ton <br>plus bas</button><button data-c="-1">½ ton <br>plus bas</button><button data-c="0">Ton <br>original</button><button data-c="1">½ ton <br>plus haut</button><button data-c="2">1 ton <br>plus haut</button>
+        </div>
+        <select id="choix" aria-label="Ou choisir la tonalité"></select>
       </div>
-      <label for="choix">Ou choisir la tonalité</label>
-      <select id="choix"></select>
-      <div class="ligne"><button id="imprimer" class="bouton grand">Imprimer</button><button id="pdf" class="bouton clair">Enregistrer le PDF</button><button id="favori" class="bouton clair" aria-pressed="false"></button></div>
+      <div id="actions">
+        <button id="imprimer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4V9h16v8h-3M7 14h10v7H7z"/></svg>Imprimer</button>
+        <button id="pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.500 11l4.500 4.500 4.500-4.500M4 16v5h16v-5"/></svg><span>PDF</span></button>
+        <button id="favori" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.700 5.800 6.300.8-4.600 4.300 1.200 6.300L12 17.100l-5.600 3.100 1.200-6.300L3 9.600l6.300-.8z"/></svg>Préférée</button>
+        <button id="corriger" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1-4.500L16.500 4 20 7.500 8.500 19z"/></svg>Corriger</button>
+      </div>
     </div>
-    <p id="bravo" role="status" hidden></p>
     <div id="choisir-mesure" hidden><b>Touchez la mesure à corriger</b><button>Annuler</button></div>
-    <div id="feuilles"></div>
-    <button id="corriger" class="bouton clair" hidden>Corriger une erreur</button>
-    <div id="verifier"><h2>À vérifier en jouant</h2><p>La partition a été recopiée automatiquement : une note peut être fausse. Si quelque chose sonne mal, regardez l'original.</p><ul id="doutes"></ul></div>
+    <div id="lecture">
+      <div id="feuilles"></div>
+      <aside id="verifier"><h2>À vérifier en jouant</h2><ul id="doutes"></ul></aside>
+    </div>
+    <p id="avis">Partition recopiée automatiquement : une note peut être fausse. Les passages à vérifier sont en orange à l'écran, en noir sur le papier.</p>
+    <button id="pastille" hidden></button>
+    <div id="panneau" role="region" aria-label="Passage à vérifier" hidden></div>
+    <p id="bravo" role="status" hidden></p>
   </section>
 </main>
 <script src="lib/abcjs.js"></script>
-<script type="module" src="app.js?v=mydm2as6"></script>
+<script type="module" src="app.js?v=mydmgpc2"></script>
 </body>
 </html>

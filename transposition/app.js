@@ -1,8 +1,8 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydm2as6';
-import { mettreEnPage, enPdf } from './rendu.js?v=mydm2as6';
-import * as depot from './depot.js?v=mydm2as6';
-import * as corriger from './corriger.js?v=mydm2as6';
-import { dechiffrer } from './coffre.js?v=mydm2as6';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydmgpc2';
+import { mettreEnPage, enPdf } from './rendu.js?v=mydmgpc2';
+import * as depot from './depot.js?v=mydmgpc2';
+import * as corriger from './corriger.js?v=mydmgpc2';
+import { dechiffrer } from './coffre.js?v=mydmgpc2';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };
@@ -23,7 +23,8 @@ const montrer = (vue) => {
   $('#retour').hidden = !['partition', 'depot', 'complet', 'reglage', 'correction'].includes(vue);
   $('#retour').textContent = vue === 'correction' ? '← La partition' : '← Mes partitions';
   $('#lien').hidden = vue !== 'bibliotheque';
-  $('#titre').textContent = vue === 'partition' ? courante.titre : TITRES[vue] || 'Mes partitions';
+  $('#titre').textContent = TITRES[vue] || 'Mes partitions';
+  $('#titre').hidden = vue === 'partition';              // le titre du morceau est avec son compositeur
 };
 
 // --- Bibliothèque ---
@@ -66,7 +67,7 @@ $('#tri').onclick = (e) => { const b = e.target.closest('button'); if (b) { tri 
 // --- Une partition ---
 
 function ouvrir(p) {
-  dire('');
+  dire(''); actif = null;
   courante = p; c = tons[p.id] || 0;
   alerte('');
   montrer('partition');
@@ -79,65 +80,134 @@ function ouvrir(p) {
 function afficher() {
   const p = courante, un = p.pages[0], q = armureDe(un.abc), ton = lireTonalite(un.tonalite, un.abc);
   const armure = (n) => ` (${nomArmure(n)})`;
-  $('#origine').replaceChildren(p.compositeur, el('br'), 'Original en ', el('b', nomTonalite(ton, q, 0)), armure(q) + (c ? ', maintenant en ' : ''), ...(c ? [el('b', nomTonalite(ton, q, c)), armure(decalage(q, c).quintes)] : []));
+  $('#p-titre').textContent = p.titre;
+  $('#origine').replaceChildren(el('b', p.compositeur), el('br'), 'Original en ', el('b', nomTonalite(ton, q, 0)), armure(q) + (c ? ', maintenant en ' : ''), ...(c ? [el('b', nomTonalite(ton, q, c)), armure(decalage(q, c).quintes)] : []));
   document.querySelectorAll('#tons button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.c === c));
   const groupe = (nom, cs) => { const g = el('optgroup', '', { label: nom }); g.append(...cs.map((x) => el('option', x % 12 ? nomTonalite(ton, q, x) : 'une octave entière', { value: x, selected: x === c }))); return g; };
   const suite = [...Array(12).keys()].map((x) => x + 1);
   $('#choix').replaceChildren(el('option', `${nomTonalite(ton, q, 0)} (original)`, { value: 0, selected: !c }), groupe('Plus grave', suite.map((x) => -x)), groupe('Plus aigu', suite));
   const aime = favoris.has(p.id);
-  $('#favori').textContent = aime ? '★ Dans mes préférées' : '☆ Ajouter à mes préférées';
   $('#favori').setAttribute('aria-pressed', aime);
 
   $('#corriger').hidden = !jeton;
-  const doutes = [];
+  doutes = [];
   $('#feuilles').replaceChildren(...p.pages.flatMap((x, i) => {
     const { abc, justes } = corriger.pageCorrigee(p, i), vus = x.doutes.filter((z) => !justes.includes(z.mesure));
     const { feuilles, fausses } = mettreEnPage(transposer(abc, c), vus.map((z) => z.mesure), justes);
     const tous = [...vus, ...fausses.filter((m) => !vus.some((z) => z.mesure === m)).map((m) => ({ mesure: m, texte: 'le compte des temps ne tombe pas juste' }))];
-    tous.sort((a, b) => a.mesure - b.mesure).forEach((z) => doutes.push(el('li', `${p.pages.length > 1 ? `Page ${i + 1}, mesure` : 'Mesure'} ${z.mesure} : ${z.texte}`, {}, jeton && boutonsDoute(i, z.mesure))));
+    doutes.push(...tous.sort((a, b) => a.mesure - b.mesure).map((z) => ({ ...z, page: i })));
     return feuilles.map((f) => { const w = el('div', '', { className: 'feuille' }); w.append(f); w.dataset.page = i; return w; });
   }));
-  if (doutes.length) doutes.push(el('li', 'Ces mesures sont en orange à l\'écran, mais en noir sur le papier.', { className: 'note' }));
-  $('#doutes').replaceChildren(...doutes);
+  $('#doutes').replaceChildren(...doutes.map((z) => {
+    const li = el('li'), aller = el('button', '', { className: 'aller' });
+    aller.append(el('b', nomMesure(z)), el('span', z.texte));
+    aller.onclick = () => montrerDoute(z);
+    li.append(aller);
+    if (jeton) li.append(boutonsDoute(z));
+    return li;
+  }));
+  $('#verifier').hidden = !doutes.length;
+  $('#partition').classList.toggle('sans-doute', !doutes.length);
+  const encore = doutes.find((z) => memeMesure(z, actif));
+  if (encore) montrerDoute(encore, false); else fermerDoute();
 }
 
 // --- Corriger : toucher une mesure sur la partition, ou passer par la liste des doutes ---
 
-function boutonsDoute(i, mesure) {
-  const d = el('div'), ok = el('button', "C'est juste"), voir = el('button', 'Voir la mesure');
+let doutes = [], actif = null;
+const memeMesure = (a, b) => !!a && !!b && a.page === b.page && a.mesure === b.mesure;
+const nomMesure = (z) => (courante.pages.length > 1 ? `Page ${z.page + 1}, mesure ` : 'Mesure ') + z.mesure;
+
+function boutonsDoute(z) {
+  const d = el('div', '', { className: 'gestes' }), ok = el('button', "C'est juste"), voir = el('button', 'Corriger');
   ok.onclick = async () => {
-    ok.disabled = true; ok.textContent = 'Envoi…'; alerte('');
-    try { await corriger.confirmer(jeton, courante, i, mesure); afficher(); } catch (x) { console.error(x); alerte(x.message); $('#alerte').scrollIntoView({ block: 'center' }); ok.disabled = false; ok.textContent = "C'est juste"; }
+    ok.disabled = true; ok.textContent = 'Envoi…';
+    try {
+      await corriger.confirmer(jeton, courante, z.page, z.mesure);
+      const k = doutes.findIndex((x) => memeMesure(x, z)), suivant = memeMesure(actif, z) && (doutes[k + 1] || doutes[k - 1]);
+      actif = null; afficher();
+      if (suivant) montrerDoute(doutes.find((x) => memeMesure(x, suivant)));
+      dire(doutes.length ? 'Merci !' : 'Merci ! Tout est vérifié.');
+    } catch (x) { console.error(x); dire(x.message); ok.disabled = false; ok.textContent = "C'est juste"; }
   };
-  voir.onclick = () => ouvrirMesure(i, mesure);
+  voir.onclick = () => ouvrirMesure(z.page, z.mesure);
   d.append(ok, voir);
   return d;
 }
+
+// Montre un passage douteux : cadre sur la partition, ligne active dans la colonne (ordinateur) ou panneau en bas (téléphone)
+function montrerDoute(z, defiler = true) {
+  actif = z;
+  document.querySelectorAll('.cadre').forEach((x) => x.remove());
+  let cible = null;
+  for (const f of document.querySelectorAll(`.feuille[data-page="${z.page}"]`)) {
+    const notes = [...f.querySelectorAll(`.abcjs-note.abcjs-mm${z.mesure - 1}, .abcjs-rest.abcjs-mm${z.mesure - 1}`)].map((n) => n.getBoundingClientRect()).filter((b) => b.width);
+    if (!notes.length) continue;
+    const t = f.getBoundingClientRect(), x = (v) => `${v / t.width * 100}%`, y = (v) => `${v / t.height * 100}%`, m = t.width * 0.008;
+    const g = Math.min(...notes.map((b) => b.left)) - m, h = Math.min(...notes.map((b) => b.top)) - m;
+    cible = el('div', '', { className: 'cadre' });
+    Object.assign(cible.style, { left: x(g - t.left), top: y(h - t.top), width: x(Math.max(...notes.map((b) => b.right)) + m - g), height: y(Math.max(...notes.map((b) => b.bottom)) + m - h) });
+    f.append(cible);
+  }
+  const k = doutes.indexOf(z), fermer = el('button', '×', { className: 'fermer', ariaLabel: 'Fermer' }), tete = el('div', '', { className: 'tete' });
+  document.querySelectorAll('#doutes li').forEach((li, i) => li.classList.toggle('actif', i === k));
+  fermer.onclick = fermerDoute;
+  tete.append(el('b', nomMesure(z)), fermer);
+  $('#panneau').replaceChildren(tete, el('p', z.texte[0].toUpperCase() + z.texte.slice(1)));
+  const gestes = jeton ? boutonsDoute(z) : el('div', '', { className: 'gestes' });
+  if (doutes.length > 1) { const s = el('button', `Suivant (${k + 1} sur ${doutes.length})`); s.onclick = () => montrerDoute(doutes[(k + 1) % doutes.length]); gestes.append(s); }
+  $('#panneau').append(gestes);
+  $('#panneau').hidden = false; $('#pastille').hidden = true;
+  if (!defiler) return;
+  const doux = matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth';
+  cible?.scrollIntoView({ block: 'center', behavior: doux });
+}
+function fermerDoute() {
+  actif = null;
+  document.querySelectorAll('.cadre').forEach((x) => x.remove());
+  document.querySelectorAll('#doutes .actif').forEach((x) => x.classList.remove('actif'));
+  $('#panneau').hidden = true;
+  $('#pastille').hidden = !doutes.length || $('#partition').classList.contains('choisir');
+  $('#pastille').textContent = `${doutes.length} à vérifier`;
+}
+// La pastille mène au premier passage qui n'est pas encore passé à l'écran
+$('#pastille').onclick = () => {
+  const bas = [...document.querySelectorAll('.feuille')].find((f) => f.getBoundingClientRect().bottom > innerHeight / 3);
+  montrerDoute(doutes.find((z) => z.page >= +(bas?.dataset.page ?? 0)) || doutes[0]);
+};
+
 function choisir(oui) {
   $('#partition').classList.toggle('choisir', oui);
   $('#choisir-mesure').hidden = !oui;
-  if (oui) { $('#feuilles').scrollIntoView(); }
+  fermerDoute();
+  if (oui) $('#feuilles').scrollIntoView();
 }
+let hauteur = 0;            // où reprendre la lecture après une correction
 function ouvrirMesure(i, n) {
+  hauteur = scrollY;
   choisir(false);
   history.pushState({ vue: 'correction' }, '');
   alerte(''); montrer('correction'); scrollTo(0, 0);
   corriger.ouvrirMesure(jeton, courante, i, n, c, { alerte: (t) => { alerte(t); if (t) $('#alerte').scrollIntoView({ block: 'center' }); }, fini: (merci) => { aDire = merci; history.back(); } });
 }
 let aDire = '';
-function dire(t) { $('#bravo').textContent = t; $('#bravo').hidden = !t; }
+let minuteur;
+function dire(t) { $('#bravo').textContent = t; $('#bravo').hidden = !t; clearTimeout(minuteur); if (t) minuteur = setTimeout(() => dire(''), 6000); }
 $('#corriger').onclick = () => choisir(true);
 $('#choisir-mesure button').onclick = () => choisir(false);
 $('#feuilles').onclick = (e) => {
   const page = e.target.closest('.feuille');
-  if (!page || !$('#partition').classList.contains('choisir')) return;
+  if (!page) return;
+  const choix = $('#partition').classList.contains('choisir');
   let mieux = null, d = Infinity;
-  for (const n of page.querySelectorAll('.abcjs-note, .abcjs-rest')) {
+  for (const n of page.querySelectorAll(choix ? '.abcjs-note, .abcjs-rest' : '.doute')) {
     const r = n.getBoundingClientRect(), z = Math.hypot((r.left + r.right) / 2 - e.clientX, ((r.top + r.bottom) / 2 - e.clientY) / 2);
     if (z < d) { d = z; mieux = n; }
   }
   const m = mieux?.getAttribute('class').match(/abcjs-mm(\d+)/);
-  if (m) ouvrirMesure(+page.dataset.page, +m[1] + 1);
+  if (m && choix) ouvrirMesure(+page.dataset.page, +m[1] + 1);
+  const z = m && !choix && d < 40 && doutes.find((x) => memeMesure(x, { page: +page.dataset.page, mesure: +m[1] + 1 }));
+  if (z) montrerDoute(z, false);
 };
 
 const changer = (n) => { c = n; tons[courante.id] = c; memoire.ecrit('tons', tons); afficher(); };
@@ -146,9 +216,9 @@ $('#choix').onchange = (e) => changer(+e.target.value);
 $('#favori').onclick = () => { const { id } = courante; favoris.has(id) ? favoris.delete(id) : favoris.add(id); memoire.ecrit('favoris', [...favoris]); afficher(); };
 $('#imprimer').onclick = () => print();
 
-$('#pdf').onclick = async ({ target: b }) => {
-  const texte = b.textContent;
-  b.disabled = true; b.textContent = 'Préparation…';
+$('#pdf').onclick = async () => {
+  const b = $('#pdf'), mot = b.querySelector('span');
+  b.disabled = true; mot.textContent = 'Attendez…';
   alerte('');
   try {
     const pdf = await enPdf([...document.querySelectorAll('.feuille > svg')]);
@@ -157,10 +227,10 @@ $('#pdf').onclick = async ({ target: b }) => {
     if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] });
     else { const a = el('a', '', { href: URL.createObjectURL(pdf), download: nom }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
   } catch (x) {
-    if (x.name === 'NotAllowedError') alerte('Le PDF est prêt. Touchez encore « Enregistrer le PDF ».');
+    if (x.name === 'NotAllowedError') alerte('Le PDF est prêt. Touchez encore « PDF ».');
     else if (x.name !== 'AbortError') { console.error(x); alerte("Le PDF n'a pas pu être enregistré. Réessayez."); }
   }
-  b.disabled = false; b.textContent = texte;
+  b.disabled = false; mot.textContent = 'PDF';
 };
 
 // --- Déposer une partition ---
@@ -271,7 +341,7 @@ addEventListener('popstate', (e) => {
   const p = biblio.find((x) => x.id === e.state?.id);
   if (p && p === courante && !$('#correction').hidden) {            // retour de correction : rester au même endroit
     montrer('partition'); alerte(''); afficher(); dire(aDire); aDire = '';
-    return $('#bravo').hidden ? $('#feuilles').scrollIntoView() : $('#bravo').scrollIntoView({ block: 'center' });
+    return scrollTo(0, hauteur);
   }
   if (p) return ouvrir(p);
   alerte('');
