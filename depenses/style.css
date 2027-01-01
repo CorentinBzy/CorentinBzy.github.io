@@ -35,48 +35,33 @@ nav [aria-current] svg{color:var(--abo)}
 /* Total */
 .somme{font-size:54px;line-height:1.05;font-weight:700;letter-spacing:-.035em;margin:2px 0 14px}
 .somme small{font-size:18px;font-weight:600;letter-spacing:0;color:var(--gris);margin-left:6px}
-.barre{display:flex;gap:3px;height:6px;margin-bottom:10px}
-.barre i{border-radius:3px;background:var(--abo);flex:1 1 0}
-.barre i.fixe{background:var(--fixe)}
-.parts{display:flex;flex-wrap:wrap;gap:2px 20px;font-size:15px;color:var(--gris)}
-.parts b{color:var(--encre);font-weight:600}
-.pt{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--abo);margin-right:7px}
-.pt.fixe{background:var(--fixe)}
 
 /* Calendrier */
-#mois{margin-top:30px}
-.titre-mois{display:flex;align-items:center;gap:4px;margin-bottom:10px}
-.titre-mois h2{flex:1}
-.titre-mois h2::first-letter{text-transform:uppercase}
-.titre-mois span{color:var(--gris);font-size:15px;margin-right:6px}
-.titre-mois .rond{background:none}
-.titre-mois .rond:disabled{opacity:.25;cursor:default}
+.bloc{margin-top:30px}
+#mois{margin-top:34px}
+#mois h2{margin-bottom:12px}
 .grille{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .grille>span{text-align:center;font-size:12px;color:var(--gris);padding-bottom:4px}
-.case{height:54px;border-radius:13px;display:flex;flex-direction:column;align-items:center;padding-top:7px;gap:3px;line-height:1.2;font-size:15px;color:#c9cad1}
-.case.passe{color:#777a85}
-.case small{font-size:12px;font-weight:600;letter-spacing:-.02em}
-.case.abo{background:#f4bd5026;color:var(--encre)}
-.case.abo small{color:var(--abo)}
-.case.fixe{background:#86b4ff26;color:var(--encre)}
-.case.fixe small{color:var(--fixe)}
-.case.abo.fixe{background:linear-gradient(135deg,#f4bd5030 50%,#86b4ff30 50%)}
-.case.abo.fixe small{color:var(--encre)}
-.case.passe.abo,.case.passe.fixe{opacity:.55}
-.case.auj{box-shadow:inset 0 0 0 1.5px #ffffff59;color:var(--encre)}
-.case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre)}
+.case{height:58px;border-radius:13px;display:flex;flex-direction:column;align-items:center;padding-top:6px;gap:4px;line-height:1.2;font-size:14px;color:#a9abb4}
+.case.pleine{background:#ffffff12;color:var(--encre);font-weight:600}
+.case.passe{opacity:.45}
+.case.auj{box-shadow:inset 0 0 0 1.5px var(--abo);color:var(--encre)}
+.case[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--encre);opacity:1}
+.case div{display:flex;align-items:center;gap:2px}
+.case i.abonnement,.case i.fixe{width:22px;height:22px;border-radius:6px;font-size:12px}
+.case i:not(.marque) svg{width:15px;height:15px}
+.case small{font-size:12px}
 
 /* Listes */
-.bloc,#jour>*,#suite>*{margin-top:30px}
-.bloc+.bloc{margin-top:26px}
 .bloc h2{margin-bottom:6px}
-.date{display:flex;justify-content:space-between;color:var(--gris);font-size:14px;margin-top:14px}
+.titre{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+.titre span{color:var(--gris);font-size:15px}
 .ligne{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;text-align:left;border-bottom:1px solid var(--trait)}
 .ligne:last-child{border:0}
-.ligne i{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:700;background:#f4bd5026;color:var(--abo);flex:none;overflow:hidden}
-.ligne i.fixe{background:#86b4ff26;color:var(--fixe)}
-.ligne i.marque svg{width:100%;height:100%;fill:currentColor;stroke:none}
-.ligne i img{width:100%;height:100%}
+i.abonnement,i.fixe{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;font-style:normal;font-weight:700;background:#f4bd5026;color:var(--abo);flex:none;overflow:hidden}
+i.fixe{background:#86b4ff26;color:var(--fixe)}
+i.marque svg{width:100%;height:100%;fill:currentColor;stroke:none}
+i.abonnement img,i.fixe img{width:100%;height:100%}
 .ligne div{flex:1}
 .ligne b,.ligne em{display:block;font-weight:600;overflow-wrap:anywhere}
 .ligne em{font-style:normal;text-align:right;white-space:nowrap}
@@ -114,10 +99,9 @@ input::placeholder{color:#777a85}
 
 @media(min-width:860px){
   #appli{max-width:980px}
-  #calendrier{display:grid;grid-template-columns:1.25fr 1fr;gap:56px}
-  .droite>:not([hidden]):first-child>*,.droite>[hidden]:first-child+*>*{margin-top:0}
+  #calendrier{display:grid;grid-template-columns:1fr 1fr;gap:64px}
+  #mois{margin-top:10px}
   #abonnement,#fixe{max-width:620px;margin:auto}
-  .case{height:62px}
   .case:hover{box-shadow:inset 0 0 0 1.5px #ffffff40}
   dialog{margin:auto;border-radius:26px}
 }

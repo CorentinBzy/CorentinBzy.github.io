@@ -40,13 +40,10 @@
 
   <main>
     <section id="calendrier">
-      <div class="gauche">
-        <div id="total"></div>
+      <div id="actifs"></div>
+      <div>
         <div id="mois"></div>
-      </div>
-      <div class="droite">
         <div id="jour" hidden></div>
-        <div id="suite"></div>
         <div id="verifier"></div>
       </div>
     </section>
@@ -55,7 +52,7 @@
   </main>
 
   <nav aria-label="Rubriques">
-    <button data-vue="calendrier" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Calendrier</button>
+    <button data-vue="calendrier" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Ce mois-ci</button>
     <button data-vue="abonnement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 0 0-14 2M5 16a8 8 0 0 0 14-2M19 4v4h-4M5 20v-4h4"/></svg>Abonnements</button>
     <button data-vue="fixe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/></svg>Frais fixes</button>
   </nav>

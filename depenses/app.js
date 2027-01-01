@@ -11,7 +11,6 @@ const IDEES = ['Loyer', 'Électricité', 'Chauffage', 'Eau', 'Internet', 'Télé
 const MOIS = [...Array(12)].map((_, m) => new Date(2027, m, 1).toLocaleDateString('fr-FR', { month: 'long' }));
 
 const euros = (v) => v.toLocaleString('fr-FR', { style: 'currency', currency: 'EUR' });
-const somme = (liste) => liste.reduce((t, p) => t + p.ligne.montant, 0);
 // h('p', { class: 'x' }, 'texte', enfant…) : le texte n'est jamais interprété comme du HTML
 function h(nom, attributs, ...enfants) {
   const e = document.createElement(nom);
@@ -74,13 +73,29 @@ async function synchroniser(code) {
 
 // ---------- Affichage ----------
 let debut; // aujourd'hui
-let an, mois, choisi; // mois affiché, jour touché
+let choisi; // jour touché dans le calendrier
 function aMaintenant() {
   const d = new Date();
   debut = new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  [an, mois, choisi] = [d.getFullYear(), d.getMonth(), null];
+  choisi = null;
 }
-const decalage = () => (an - debut.getFullYear()) * 12 + mois - debut.getMonth();
+const duMois = () => prelevements(actives(), debut.getFullYear(), debut.getMonth());
+
+// Prochain prélèvement d'une dépense active et complète
+function prochain(l) {
+  for (let m = 0; m <= 12; m++) {
+    const d = new Date(debut.getFullYear(), debut.getMonth() + m, 1);
+    for (const p of prelevements([l], d.getFullYear(), d.getMonth())) {
+      d.setDate(p.jour);
+      if (d >= debut) return d;
+    }
+  }
+}
+function dans(date) {
+  const n = Math.round((date - debut) / 864e5);
+  const jour = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  return n == 0 ? 'Prélevé aujourd’hui' : n == 1 ? `Prélevé demain, le ${jour}` : n <= 31 ? `Dans ${n} jours, le ${jour}` : `Prochain le ${jour}`;
+}
 
 function quand(l) {
   if (l.pause) return l.note || 'En pause';
@@ -117,113 +132,65 @@ const grosTotal = (v) => h('p', { class: 'somme' }, euros(v), h('small', null, '
 const totalDe = (type) => actives().filter((l) => l.type == type && !l.pause).reduce((t, l) => t + parMois(l), 0);
 
 function afficher() {
-  afficherTotal();
+  afficherActifs();
   afficherMois();
   afficherJour();
-  afficherSuite();
   afficherAVerifier();
   afficherListe('abonnement');
   afficherListe('fixe');
 }
 
-function afficherTotal() {
-  const a = totalDe('abonnement');
-  const f = totalDe('fixe');
-  const barre = h('div', { class: 'barre', 'aria-hidden': 'true' });
-  for (const [v, c] of [[a, ''], [f, 'fixe']]) {
-    if (!v) continue;
-    const part = h('i', { class: c });
-    part.style.flexGrow = v;
-    barre.append(part);
-  }
-  $('#total').replaceChildren(
-    grosTotal(a + f),
-    barre,
-    h('div', { class: 'parts' },
-      h('span', null, h('i', { class: 'pt' }), 'Abonnements ', h('b', null, euros(a))),
-      h('span', null, h('i', { class: 'pt fixe' }), 'Frais fixes ', h('b', null, euros(f)))),
-  );
+// Ce qui est actif en ce moment : chaque dépense une seule fois, la prochaine prélevée en premier
+function afficherActifs() {
+  const groupe = (type) => {
+    const liste = actives().filter((l) => l.type == type && !l.pause);
+    if (!liste.length && type == 'fixe') return '';
+    const dates = new Map(liste.map((l) => [l, prochain(l)]));
+    liste.sort((a, b) => (dates.get(a) ?? Infinity) - (dates.get(b) ?? Infinity) || b.montant - a.montant);
+    return h('div', { class: 'bloc' },
+      h('div', { class: 'titre' }, h('h2', null, type == 'fixe' ? 'Frais fixes' : 'Abonnements actifs'), h('span', null, euros(totalDe(type)))),
+      ...(liste.length ? liste.map((l) => rangee(l, dates.get(l) ? dans(dates.get(l)) : quand(l))) : [h('p', { class: 'gris' }, 'Aucun abonnement actif.')]));
+  };
+  $('#actifs').replaceChildren(grosTotal(totalDe('abonnement') + totalDe('fixe')), groupe('abonnement'), groupe('fixe'));
 }
 
 function afficherMois() {
-  const liste = prelevements(actives(), an, mois);
-  const aller = (pas) => () => {
-    const d = new Date(an, mois + pas, 1);
-    [an, mois, choisi] = [d.getFullYear(), d.getMonth(), null];
-    afficherMois();
-    afficherJour();
-  };
+  const [an, mois] = [debut.getFullYear(), debut.getMonth()];
+  const liste = duMois();
   const grille = h('div', { class: 'grille' }, ...'LMMJVSD'.split('').map((j) => h('span', { 'aria-hidden': 'true' }, j)));
   const nb = new Date(an, mois + 1, 0).getDate();
   for (let j = 1; j <= nb; j++) {
-    const date = new Date(an, mois, j);
-    const ici = liste.filter((p) => p.jour == j);
-    const a = (t) => ici.some((p) => p.ligne.type == t);
-    const classes = ['case', a('abonnement') && 'abo', a('fixe') && 'fixe', date < debut && 'passe', +date == +debut && 'auj'];
-    const total = somme(ici);
+    const ici = liste.filter((p) => p.jour == j).map((p) => p.ligne);
+    const montres = ici.length > 2 ? 1 : ici.length;
+    const classes = ['case', ici.length && 'pleine', j < debut.getDate() && 'passe', j == debut.getDate() && 'auj'];
     const c = h('button', {
       class: classes.filter(Boolean).join(' '),
       'aria-pressed': String(choisi == j),
-      'aria-label': `${j} ${MOIS[mois]}${ici.length ? ', ' + euros(total) : ''}`,
+      'aria-label': [`${j} ${MOIS[mois]}`, ...ici.map((l) => l.nom)].join(', '),
       onclick: () => {
         choisi = choisi == j ? null : j;
         afficherMois();
         afficherJour();
         if (choisi) $('#jour').scrollIntoView({ block: 'nearest' });
       },
-    }, String(j), ici.length > 0 && h('small', null, total < 100 ? total.toFixed(2).replace('.', ',') : Math.round(total) + ' €'));
-    if (j == 1) c.style.gridColumnStart = ((date.getDay() + 6) % 7) + 1;
+    }, String(j), ici.length > 0 && h('div', null, ...ici.slice(0, montres).map(pastille), ici.length > montres && h('small', null, `+${ici.length - montres}`)));
+    if (j == 1) c.style.gridColumnStart = ((new Date(an, mois, 1).getDay() + 6) % 7) + 1;
     grille.append(c);
   }
-  $('#mois').replaceChildren(
-    h('div', { class: 'titre-mois' },
-      h('h2', null, `${MOIS[mois]} ${an}`),
-      h('span', null, euros(somme(liste))),
-      h('button', { class: 'rond', 'aria-label': 'Mois précédent', disabled: decalage() <= 0, onclick: aller(-1) }, picto('M15 5l-7 7 7 7')),
-      h('button', { class: 'rond', 'aria-label': 'Mois suivant', disabled: decalage() >= 24, onclick: aller(1) }, picto('M9 5l7 7-7 7'))),
-    grille,
-  );
+  $('#mois').replaceChildren(h('h2', null, `${MOIS[mois][0].toUpperCase() + MOIS[mois].slice(1)} ${an}`), grille);
 }
 
 function afficherJour() {
   $('#jour').hidden = !choisi;
   if (!choisi) return;
-  const ici = prelevements(actives(), an, mois).filter((p) => p.jour == choisi);
+  const ici = duMois().filter((p) => p.jour == choisi);
   const jour = choisi;
-  const titre = new Date(an, mois, jour).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  const titre = new Date(debut.getFullYear(), debut.getMonth(), jour).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
   $('#jour').replaceChildren(
     h('div', { class: 'bloc' },
       h('h2', null, titre[0].toUpperCase() + titre.slice(1)),
-      ...(ici.length ? ici.map((p) => rangee(p.ligne)) : [h('p', { class: 'gris' }, 'Aucun prélèvement ce jour-là.')]),
+      ...(ici.length ? ici.map((p) => rangee(p.ligne, null)) : [h('p', { class: 'gris' }, 'Aucun prélèvement ce jour-là.')]),
       !ici.length && h('div', { class: 'puces' }, h('button', { onclick: () => ouvrirFiche(null, { jour }) }, 'Ajouter une dépense'))),
-  );
-}
-
-function afficherSuite() {
-  const jours = [];
-  for (let m = 0; m < 13 && jours.length < 4; m++) {
-    const d = new Date(debut.getFullYear(), debut.getMonth() + m, 1);
-    for (const p of prelevements(actives(), d.getFullYear(), d.getMonth())) {
-      const date = new Date(d.getFullYear(), d.getMonth(), p.jour);
-      if (date < debut) continue;
-      if (+jours.at(-1)?.date != +date) jours.push({ date, liste: [] });
-      jours.at(-1).liste.push(p);
-    }
-  }
-  const dans = (date) => {
-    const n = Math.round((date - debut) / 864e5);
-    return n == 0 ? 'Aujourd’hui' : n == 1 ? 'Demain' : `Dans ${n} jours`;
-  };
-  $('#suite').replaceChildren(
-    h('div', { class: 'bloc' },
-      h('h2', null, 'Prochains prélèvements'),
-      ...(jours.length ? [] : [h('p', { class: 'gris' }, 'Rien de prévu pour l’instant.')]),
-      ...jours.slice(0, 4).flatMap(({ date, liste }) => [
-        h('div', { class: 'date' },
-          h('span', null, `${dans(date)}, le ${date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`),
-          liste.length > 1 && h('span', null, euros(somme(liste)))),
-        h('div', null, ...liste.map((p) => rangee(p.ligne, null))),
-      ])),
   );
 }
 
