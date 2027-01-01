@@ -122,6 +122,36 @@ function trouver(liste, nom) {
       if (n.length > longueur && nom.includes(` ${n} `)) [mieux, longueur] = [l, n.length];
   return mieux;
 }
+// Pages officielles de résiliation, rangées sous le premier nom de la marque ci-dessus (vérifiées le 01/01/2027)
+const RESILIER = {
+  'apple music': 'https://support.apple.com/118399',
+  apple: 'https://support.apple.com/118428',
+  'apple tv': 'https://support.apple.com/118428',
+  'apple arcade': 'https://support.apple.com/118428',
+  icloud: 'https://support.apple.com/HT207594',
+  netflix: 'https://www.netflix.com/cancelplan',
+  spotify: 'https://support.spotify.com/fr/article/cancel-premium/',
+  deezer: 'https://support.deezer.com/hc/fr/articles/214349245',
+  disney: 'https://help.disneyplus.com/fr/article/disneyplus-fr-ht-account-management-faq',
+  'amazon prime': 'https://www.amazon.fr/gp/help/customer/display.html?nodeId=GTJQ7QZY7QL2HK4Y',
+  youtube: 'https://support.google.com/youtube/answer/6308278?hl=fr',
+  'youtube music': 'https://support.google.com/youtube/answer/6308278?hl=fr',
+  'google one': 'https://support.google.com/googleone/answer/9056360?hl=fr',
+  chatgpt: 'https://help.openai.com/en/articles/7232927',
+  claude: 'https://support.claude.com/en/articles/8325617',
+  'microsoft 365': 'https://support.microsoft.com/fr-fr/accounts-billing/subscriptions/cancel-a-microsoft-365-subscription',
+  xbox: 'https://support.microsoft.com/fr-fr/accounts-billing/subscriptions/cancel-your-microsoft-subscription',
+  playstation: 'https://www.playstation.com/en-us/support/subscriptions/cancel-playstation-plus/',
+  adobe: 'https://helpx.adobe.com/account/individual/subscriptions-and-plans/renewals-and-cancellations/cancel-adobe-subscription.html',
+  canva: 'https://www.canva.com/help/cancel-canva-plan/',
+  crunchyroll: 'https://help.crunchyroll.com/hc/en-us/articles/46070271612820',
+  'basic fit': 'https://www.basic-fit.com/fr-fr/resilier',
+};
+// Page officielle si elle est connue, sinon une recherche
+export function pageResilier(nom) {
+  const marque = trouver(MARQUES, simple(nom));
+  return RESILIER[marque?.[0].split(',')[0]] ?? 'https://www.google.com/search?q=' + encodeURIComponent(`résilier abonnement ${nom}`);
+}
 export function logo(nom) {
   const cherche = simple(nom);
   const marque = trouver(MARQUES, cherche);

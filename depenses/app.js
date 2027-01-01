@@ -1,8 +1,8 @@
 // L'affichage. Les règles de calcul, de fusion et de chiffrement sont dans donnees.js.
-import { RYTHMES, dechiffrer, defaut, fusionner, manque, modifier, parMois, prelevements } from './donnees.js?v=myde5c7u';
-import { logo } from './logos.js?v=myde5c7u';
+import { RYTHMES, dechiffrer, defaut, fusionner, manque, modifier, parMois, prelevements, rappel } from './donnees.js?v=mydeyj2d';
+import { logo, pageResilier } from './logos.js?v=mydeyj2d';
 
-const VERSION = 'myde5c7u'; // écrite par « outil.mjs version », comme les ?v=
+const VERSION = 'mydeyj2d'; // écrite par « outil.mjs version », comme les ?v=
 // Le navigateur garde les fichiers dix minutes : si la page et ce fichier ne sont pas de la même version,
 // on redemande la page au site, une seule fois. Les données de l'appareil ne sont pas touchées.
 async function verifierVersion() {
@@ -69,7 +69,9 @@ const ecrire = (n, v) => {
   }
 };
 let toutes = [];
-const actives = () => toutes.filter((l) => !l.supprime);
+const actives = () => toutes.filter((l) => !l.supprime && l.type != 'budget');
+// le budget est une ligne comme les autres, pour être fusionné et sauvegardé avec elles
+const budget = () => toutes.find((l) => l.type == 'budget' && !l.supprime)?.montant;
 function garder() {
   if (!ecrire('lignes', JSON.stringify(toutes))) avis('Impossible d’enregistrer sur cet appareil');
   afficher();
@@ -105,9 +107,17 @@ function prochain(l) {
     }
   }
 }
+const ecart = (date) => Math.round((date - debut) / 864e5);
+const leJour = (date) => date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+const finDe = (l) => l.fin && new Date(l.fin + 'T00:00');
+// Date à rappeler : la fin d'essai ou d'engagement, sinon la prochaine échéance si elle n'est pas mensuelle
+function dateRappel(l) {
+  if (l.fin && finDe(l) >= debut) return finDe(l);
+  return l.tous > 1 && !manque(l).length ? prochain({ ...l, pause: false }) : undefined;
+}
 function dans(date) {
-  const n = Math.round((date - debut) / 864e5);
-  const jour = date.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' });
+  const n = ecart(date);
+  const jour = leJour(date);
   return n == 0 ? 'Prélevé aujourd’hui' : n == 1 ? `Prélevé demain, le ${jour}` : n <= 31 ? `Dans ${n} jours, le ${jour}` : `Prochain le ${jour}`;
 }
 
@@ -116,7 +126,7 @@ function quand(l) {
   if (manque(l).length) return 'Il manque ' + manque(l).join(' et ');
   const jour = l.jour == 1 ? '1er' : l.jour;
   const rythme = l.tous == 1 ? `Le ${jour} du mois` : `Le ${jour}, ${RYTHMES[l.tous].toLowerCase()}`;
-  return l.note ? `${rythme} · ${l.note}` : rythme;
+  return [rythme, l.fin && `à revoir avant le ${leJour(finDe(l))}`, l.note].filter(Boolean).join(' · ');
 }
 // Logo de la dépense : le sien, sinon celui reconnu d'après son nom, sinon son initiale
 function pastille(l) {
@@ -165,7 +175,15 @@ function afficherActifs() {
       h('div', { class: 'titre' }, h('h2', null, type == 'fixe' ? 'Frais fixes' : 'Abonnements actifs'), h('span', null, euros(totalDe(type)))),
       ...(liste.length ? liste.map((l) => rangee(l, dates.get(l) ? dans(dates.get(l)) : quand(l))) : [h('p', { class: 'gris' }, 'Aucun abonnement actif.')]));
   };
-  $('#actifs').replaceChildren(grosTotal(totalDe('abonnement') + totalDe('fixe')), groupe('abonnement'), groupe('fixe'));
+  const total = totalDe('abonnement') + totalDe('fixe');
+  const reste = budget() - total;
+  $('#actifs').replaceChildren(
+    grosTotal(total),
+    h('p', { class: 'an' }, `soit ${euros(total * 12)} par an`),
+    budget()
+      ? h('button', { class: 'reste', onclick: ouvrirBudget }, h('span', null, reste < 0 ? 'Il te manque par mois' : 'Il te reste par mois'), h('b', { class: reste < 0 ? 'rouge' : null }, euros(Math.abs(reste))))
+      : h('button', { class: 'reste', onclick: ouvrirBudget }, 'Voir ce qu’il me reste par mois', picto('M9 5l7 7-7 7')),
+    groupe('abonnement'), groupe('fixe'));
 }
 
 function afficherMois() {
@@ -209,11 +227,16 @@ function afficherJour() {
 }
 
 function afficherAVerifier() {
-  const liste = actives().filter((l) => !l.pause && manque(l).length);
+  const raison = (l) => {
+    if (manque(l).length) return quand(l);
+    if (l.fin && ecart(finDe(l)) <= 7) return finDe(l) < debut ? `La date du ${leJour(finDe(l))} est passée : toujours utile ?` : `Garder ou résilier ? À décider avant le ${leJour(finDe(l))}`;
+    if (l.tous > 1 && ecart(prochain(l)) <= 7) return `Échéance à venir : ${leJour(prochain(l))}`;
+  };
+  const liste = actives().filter((l) => !l.pause && raison(l));
   $('#verifier').replaceChildren(
     h('div', { class: 'bloc' },
       h('h2', null, 'À vérifier'),
-      ...(liste.length ? liste.map((l) => rangee(l)) : [h('p', { class: 'ok' }, picto('M5 12.5l4.5 4.5L19 7.5'), 'Tout est renseigné')])),
+      ...(liste.length ? liste.map((l) => rangee(l, raison(l))) : [h('p', { class: 'ok' }, picto('M5 12.5l4.5 4.5L19 7.5'), 'Rien à signaler')])),
   );
 }
 
@@ -258,8 +281,14 @@ const choisirType = (t) => {
   $('#f-aide').hidden = t != 'fixe';
 };
 $('.seg').onclick = (e) => e.target.dataset.type && choisirType(e.target.dataset.type);
-const rythmeChange = () => ($('#f-mois-bloc').hidden = $('#f-tous').value == 1);
-$('#f-tous').onchange = rythmeChange;
+// Ce qui dépend de la saisie en cours : le mois, et le bouton de rappel s'il y a une date à rappeler
+function rythmeChange() {
+  const tous = +$('#f-tous').value;
+  $('#f-mois-bloc').hidden = tous == 1;
+  const l = { montant: 1, jour: +$('#f-jour').value || null, tous, mois: +$('#f-mois').value || null, fin: $('#f-fin').value };
+  $('#f-rappel').hidden = !dateRappel(l);
+}
+$('#fiche form').oninput = rythmeChange;
 
 function ouvrirFiche(ligne, debutFiche = {}) {
   enFiche = ligne;
@@ -273,6 +302,10 @@ function ouvrirFiche(ligne, debutFiche = {}) {
   $('#f-tous').value = l.tous;
   $('#f-mois').value = l.mois ?? '';
   $('#f-note').value = l.note ?? '';
+  $('#f-fin').value = l.fin ?? '';
+  $('#f-resilier').hidden = !ligne || l.type != 'abonnement';
+  $('#f-resilier').textContent = `Comment résilier ${l.nom} ↗`;
+  $('#f-resilier').href = pageResilier(l.nom);
   $('#f-erreur').textContent = '';
   $('#f-actions').hidden = !ligne;
   $('#f-pause').textContent = l.pause ? 'Réactiver' : 'Mettre en pause';
@@ -282,6 +315,12 @@ function ouvrirFiche(ligne, debutFiche = {}) {
   if (!ligne) $(l.nom ? '#f-montant' : '#f-nom').focus();
 }
 
+// null si le champ est vide, undefined si ce n'est pas un montant
+function lireMontant(texte) {
+  const brut = texte.replace(/[\s€]/g, '').replace(',', '.');
+  if (!brut) return null;
+  return /^\d*\.?\d*$/.test(brut) && +brut >= 0.01 ? Math.round(+brut * 100) / 100 : undefined;
+}
 // Lit la fiche ; renvoie null et l'explique si une valeur est impossible. Un champ vide est permis : il ira dans « À vérifier ».
 function saisie() {
   const refus = (champ, texte) => {
@@ -290,20 +329,21 @@ function saisie() {
     return null;
   };
   const nom = $('#f-nom').value.trim();
-  const brut = $('#f-montant').value.replace(/[\s€]/g, '').replace(',', '.');
+  const montant = lireMontant($('#f-montant').value);
   const jour = $('#f-jour').value.trim();
   const tous = +$('#f-tous').value;
   if (!nom) return refus('#f-nom', 'Donne un nom à cette dépense.');
-  if (brut && !(/^\d*\.?\d*$/.test(brut) && +brut >= 0.01)) return refus('#f-montant', 'Le montant doit être un nombre, par exemple 12,50.');
+  if (montant === undefined) return refus('#f-montant', 'Le montant doit être un nombre, par exemple 12,50.');
   if (jour && !(/^\d+$/.test(jour) && +jour >= 1 && +jour <= 31)) return refus('#f-jour', 'Le jour doit être entre 1 et 31.');
   return {
     type,
     nom,
-    montant: brut ? Math.round(+brut * 100) / 100 : null,
+    montant,
     jour: jour ? +jour : null,
     tous,
     mois: tous > 1 && $('#f-mois').value ? +$('#f-mois').value : null,
     note: $('#f-note').value.trim() || null,
+    fin: $('#f-fin').value || null,
   };
 }
 function enregistrer(plus, texte) {
@@ -316,10 +356,17 @@ function enregistrer(plus, texte) {
   $('#fiche').close();
   garder();
   avis(!ligne.pause && manque(ligne).length ? 'Enregistré, à compléter plus tard' : texte);
+  return ligne;
 }
 $('#fiche form').onsubmit = (e) => {
   e.preventDefault();
   enregistrer({}, 'Enregistré');
+};
+$('#f-rappel').onclick = () => {
+  const ligne = enregistrer({}, 'Enregistré');
+  if (!ligne) return;
+  const source = ligne.fin && finDe(ligne) < debut ? { ...ligne, fin: null } : ligne;
+  donner(new File([rappel(source, dateRappel(ligne), debut)], 'rappel.ics', { type: 'text/calendar' }));
 };
 $('#f-pause').onclick = () => enregistrer({ pause: !enFiche.pause }, enFiche.pause ? 'Réactivé' : 'Mis en pause');
 $('#f-supprimer').onclick = (e) => {
@@ -345,8 +392,8 @@ for (const d of document.querySelectorAll('dialog')) {
     if (dehors || e.target.closest('[data-fermer]')) d.close();
   };
 }
-$('#exporter').onclick = async () => {
-  const fichier = new File([JSON.stringify(toutes, null, 1)], 'depenses.json', { type: 'application/json' });
+// Donne un fichier : menu de partage sur téléphone, téléchargement sur ordinateur
+async function donner(fichier) {
   if (navigator.canShare?.({ files: [fichier] }) && matchMedia('(pointer:coarse)').matches) {
     await navigator.share({ files: [fichier] }).catch(() => {});
     return;
@@ -354,6 +401,22 @@ $('#exporter').onclick = async () => {
   const url = URL.createObjectURL(fichier);
   h('a', { href: url, download: fichier.name }).click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+$('#exporter').onclick = () => donner(new File([JSON.stringify(toutes, null, 1)], 'depenses.json', { type: 'application/json' }));
+function ouvrirBudget() {
+  $('#b-montant').value = budget()?.toFixed(2).replace('.', ',') ?? '';
+  $('#b-erreur').textContent = '';
+  $('#budget').showModal();
+}
+$('#budget form').onsubmit = (e) => {
+  e.preventDefault();
+  const montant = lireMontant($('#b-montant').value);
+  if (montant === undefined) return ($('#b-erreur').textContent = 'Le budget doit être un nombre, par exemple 800.');
+  let ligne = toutes.find((l) => l.id == 'budget');
+  if (!ligne) toutes.push((ligne = { id: 'budget' }));
+  modifier(ligne, { type: 'budget', nom: 'Budget', tous: 1, montant });
+  $('#budget').close();
+  garder();
 };
 $('#importer').onclick = () => $('#fichier').click();
 $('#fichier').onchange = async (e) => {

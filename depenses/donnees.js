@@ -1,7 +1,7 @@
 // Les données et leurs règles, sans rien d'affiché. Partagé entre le site (app.js) et outil.mjs.
 
 // Une ligne : { id, champs…, maj: { champ: date du dernier changement } }
-export const CHAMPS = ['type', 'nom', 'montant', 'jour', 'tous', 'mois', 'pause', 'note', 'logo', 'supprime'];
+export const CHAMPS = ['type', 'nom', 'montant', 'jour', 'tous', 'mois', 'pause', 'note', 'logo', 'fin', 'supprime'];
 export const RYTHMES = { 1: 'Tous les mois', 2: 'Tous les 2 mois', 3: 'Tous les 3 mois', 6: 'Tous les 6 mois', 12: 'Tous les ans' };
 const TOURS = 600000;
 
@@ -44,12 +44,13 @@ export function defaut(lignes) {
     vus.add(l.id);
     const qui = `« ${l.nom} » : `;
     if (typeof l.nom != 'string' || !l.nom.trim()) return 'nom absent';
-    if (l.type != 'abonnement' && l.type != 'fixe') return qui + 'type inconnu';
+    if (!['abonnement', 'fixe', 'budget'].includes(l.type)) return qui + 'type inconnu';
     if (l.montant != null && !(Number.isFinite(l.montant) && l.montant > 0)) return qui + 'montant incorrect';
     if (l.jour != null && !entier(l.jour, 1, 31)) return qui + 'jour incorrect';
     if (!RYTHMES[l.tous]) return qui + 'rythme inconnu';
     if (l.mois != null && !entier(l.mois, 1, 12)) return qui + 'mois incorrect';
     if (l.logo != null && !/^data:image\/(svg\+xml|png|webp|jpeg);base64,/.test(l.logo)) return qui + 'logo incorrect';
+    if (l.fin != null && !/^\d{4}-\d\d-\d\d$/.test(l.fin)) return qui + 'date incorrecte';
     if (l.note != null && typeof l.note != 'string') return qui + 'note incorrecte';
   }
   return '';
@@ -66,6 +67,27 @@ export function prelevements(lignes, an, mois) {
     .filter((l) => !l.pause && !manque(l).length && (l.tous == 1 || (mois + 1 - l.mois + 12) % l.tous == 0))
     .map((l) => ({ ligne: l, jour: Math.min(l.jour, dernier) }))
     .sort((a, b) => a.jour - b.jour || b.ligne.montant - a.ligne.montant);
+}
+
+// Rappel pour l'agenda (fichier .ics), sonnerie à 9 h, trois jours avant ou dès que possible
+export function rappel(l, date, aujourdhui) {
+  const jour = (d) => [d.getFullYear(), d.getMonth() + 1, d.getDate()].map((n) => String(n).padStart(2, '0')).join('');
+  const texte = (t) => t.replace(/[\\;,]/g, '\\$&').replace(/\s+/g, ' ');
+  const reste = Math.round((date - aujourdhui) / 864e5);
+  const avance = reste > 3 ? 3 : reste > 1 ? 1 : 0;
+  const titre = texte(l.fin ? `${l.nom} : garder ou résilier ?` : `${l.nom} : prélèvement`);
+  const jours = l.jour > 28 ? `;BYMONTHDAY=${[28, 29, 30, 31].filter((j) => j <= l.jour)};BYSETPOS=-1` : '';
+  return [
+    'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mes applis//Depenses//FR', 'BEGIN:VEVENT',
+    `UID:${l.id}-${l.fin ? 'fin' : 'echeance'}@depenses`,
+    `DTSTAMP:${new Date().toISOString().replace(/[-:]|\.\d+/g, '')}`,
+    `DTSTART;VALUE=DATE:${jour(date)}`,
+    `SUMMARY:${titre}`,
+    ...(l.fin ? [] : [`RRULE:FREQ=MONTHLY;INTERVAL=${l.tous}${jours}`]),
+    'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${titre}`,
+    `TRIGGER:${avance ? `-P${avance - 1}DT15H` : 'PT9H'}`,
+    'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', '',
+  ].join('\r\n');
 }
 
 // Chiffrement : 16 octets de sel, 12 de vecteur, puis les données

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="fr" data-version="myde5c7u">
+<html lang="fr" data-version="mydeyj2d">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -14,8 +14,8 @@
 <meta name="apple-mobile-web-app-title" content="Dépenses">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&display=swap">
-<link rel="stylesheet" href="/depenses/style.css?v=myde5c7u">
-<script type="module" src="/depenses/app.js?v=myde5c7u"></script>
+<link rel="stylesheet" href="/depenses/style.css?v=mydeyj2d">
+<script type="module" src="/depenses/app.js?v=mydeyj2d"></script>
 </head>
 <body>
 
@@ -75,14 +75,28 @@
     <div><label for="f-tous">Fréquence</label><select id="f-tous"></select></div>
     <div id="f-mois-bloc"><label for="f-mois">Un mois prélevé</label><select id="f-mois"></select></div>
   </div>
-  <label for="f-note">Note (facultatif)</label>
-  <input id="f-note" autocomplete="off" maxlength="120">
+  <div class="deux">
+    <div><label for="f-fin">À revoir avant le</label><input id="f-fin" type="date"></div>
+    <div><label for="f-note">Note</label><input id="f-note" autocomplete="off" maxlength="120"></div>
+  </div>
+  <p class="aide">Facultatif : une fin d’essai gratuit ou d’engagement.</p>
+  <button type="button" class="lien" id="f-rappel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.500 2h-15zM10 21h4"/></svg>Enregistrer et ajouter un rappel à mon agenda</button>
   <p class="erreur" id="f-erreur" role="alert"></p>
   <button class="btn plein">Enregistrer</button>
   <div class="deux" id="f-actions">
     <button type="button" class="btn" id="f-pause"></button>
     <button type="button" class="btn rouge" id="f-supprimer">Supprimer</button>
   </div>
+  <a class="lien" id="f-resilier" target="_blank" rel="noopener noreferrer"></a>
+</form></dialog>
+
+<dialog id="budget" aria-labelledby="budget-titre"><form method="dialog" novalidate>
+  <div class="tete"><h2 id="budget-titre">Mon budget par mois</h2><button type="button" class="rond" data-fermer aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <label for="b-montant">Ce que tu reçois chaque mois (€)</label>
+  <input id="b-montant" inputmode="decimal" autocomplete="off">
+  <p class="aide">Bourse, salaire, aide des parents, APL… Laisse vide pour ne plus l’afficher.</p>
+  <p class="erreur" id="b-erreur" role="alert"></p>
+  <button class="btn plein">Enregistrer</button>
 </form></dialog>
 
 <dialog id="menu" aria-labelledby="menu-titre">

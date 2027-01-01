@@ -36,6 +36,11 @@ nav [aria-current] svg{color:var(--abo)}
 .somme{font-size:54px;line-height:1.05;font-weight:700;letter-spacing:-.035em;margin:2px 0 14px}
 .somme small{font-size:18px;font-weight:600;letter-spacing:0;color:var(--gris);margin-left:6px}
 
+.an{color:var(--gris);margin-top:-6px}
+.reste{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;margin-top:16px;padding:8px 16px;border-radius:16px;background:var(--carte);text-align:left;color:var(--gris);font-size:15px}
+.reste b{color:var(--encre);font-size:18px;white-space:nowrap}
+.reste b.rouge{color:var(--rouge)}
+
 /* Calendrier */
 .bloc{margin-top:30px}
 #mois{margin-top:34px}
@@ -90,6 +95,9 @@ input::placeholder{color:#777a85}
 .btn.plein{background:var(--abo);color:#221800}
 #f-actions{margin-top:10px}
 .rouge{color:var(--rouge)}
+.lien{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:6px;font-size:15px;font-weight:600;color:var(--abo);text-decoration:none;text-align:center}
+.lien svg{width:19px;height:19px;flex:none}
+input[type=date]::-webkit-date-and-time-value{text-align:left}
 .erreur{color:var(--rouge);font-size:15px;min-height:21px;margin:8px 0}
 .choix{display:block;width:100%;text-align:left;padding:14px 0;border-bottom:1px solid var(--trait)}
 .choix b,.choix span{display:block}
