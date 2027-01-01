@@ -11,7 +11,7 @@
 <link rel="icon" href="icone.png">
 <link rel="apple-touch-icon" href="icone.png">
 <meta name="apple-mobile-web-app-title" content="Partitions">
-<link rel="stylesheet" href="style.css?v=mydmgpc2">
+<link rel="stylesheet" href="style.css?v=mydniz5c">
 </head>
 <body>
 <header>
@@ -22,6 +22,7 @@
 </header>
 <main>
   <p id="alerte" role="alert" hidden></p>
+  <p id="patience">Un instant, les partitions arrivent…</p>
 
   <form id="entree" hidden>
     <label for="code">Code d'accès</label>
@@ -101,6 +102,7 @@
     </div>
     <div id="choisir-mesure" hidden><b>Touchez la mesure à corriger</b><button>Annuler</button></div>
     <div id="lecture">
+      <p id="preparation">Un instant, la partition se prépare…</p>
       <div id="feuilles"></div>
       <aside id="verifier"><h2>À vérifier en jouant</h2><ul id="doutes"></ul></aside>
     </div>
@@ -110,7 +112,6 @@
     <p id="bravo" role="status" hidden></p>
   </section>
 </main>
-<script src="lib/abcjs.js"></script>
-<script type="module" src="app.js?v=mydmgpc2"></script>
+<script type="module" src="app.js?v=mydniz5c"></script>
 </body>
 </html>

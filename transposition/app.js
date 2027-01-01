@@ -1,8 +1,8 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydmgpc2';
-import { mettreEnPage, enPdf } from './rendu.js?v=mydmgpc2';
-import * as depot from './depot.js?v=mydmgpc2';
-import * as corriger from './corriger.js?v=mydmgpc2';
-import { dechiffrer } from './coffre.js?v=mydmgpc2';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydniz5c';
+import { mettreEnPage, enPdf } from './rendu.js?v=mydniz5c';
+import * as depot from './depot.js?v=mydniz5c';
+import * as corriger from './corriger.js?v=mydniz5c';
+import { dechiffrer } from './coffre.js?v=mydniz5c';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };
@@ -19,6 +19,7 @@ const tons = memoire.lit('tons', {});       // dernière tonalité choisie, par 
 const alerte = (t) => { $('#alerte').textContent = t || ''; $('#alerte').hidden = !t; };
 const TITRES = { depot: 'Je dépose ma partition', complet: 'Je dépose ma partition', reglage: 'Régler le dépôt', correction: 'Corriger une erreur' };
 const montrer = (vue) => {
+  $('#patience').hidden = true;
   for (const v of ['entree', 'bibliotheque', 'partition', 'depot', 'merci', 'complet', 'reglage', 'correction']) $('#' + v).hidden = v !== vue;
   $('#retour').hidden = !['partition', 'depot', 'complet', 'reglage', 'correction'].includes(vue);
   $('#retour').textContent = vue === 'correction' ? '← La partition' : '← Mes partitions';
@@ -66,12 +67,31 @@ $('#tri').onclick = (e) => { const b = e.target.closest('button'); if (b) { tri 
 
 // --- Une partition ---
 
+// Le moteur de gravure est lourd : il se charge après la liste, pour qu'elle s'affiche vite même avec peu de réseau
+let moteur = null;
+const graveur = () => moteur ||= new Promise((ok, non) => {
+  const s = el('script', '', { src: 'lib/abcjs.js', onload: ok });
+  s.onerror = () => { moteur = null; s.remove(); non(new Error('moteur de gravure')); };
+  document.head.append(s);
+});
+
 function ouvrir(p) {
   dire(''); actif = null;
   courante = p; c = tons[p.id] || 0;
   alerte('');
   montrer('partition');
   choisir(false);
+  if (!window.ABCJS) {
+    $('#p-titre').textContent = p.titre; $('#origine').textContent = p.compositeur;
+    $('#partition').classList.add('prepare'); doutes = []; fermerDoute();
+    graveur().then(() => { if (courante === p && !$('#partition').hidden) ouvrir(p); }).catch((e) => {
+      console.error(e);
+      if (courante !== p || $('#partition').hidden) return;
+      history.back(); setTimeout(() => alerte("La partition n'a pas pu s'ouvrir. Vérifiez la connexion, puis touchez-la encore."), 300);
+    });
+    return scrollTo(0, 0);
+  }
+  $('#partition').classList.remove('prepare');
   afficher();
   scrollTo(0, 0);
   if (jeton) corriger.charger(jeton, p).then((nouveau) => { if (nouveau && courante === p && !$('#partition').hidden) afficher(); }).catch((e) => console.error(e));
@@ -376,6 +396,7 @@ async function entrer(code) {
   montrer('bibliotheque');
   lister();
   attente();
+  graveur().catch((e) => console.error(e));
 }
 $('#entree').onsubmit = (e) => { e.preventDefault(); entrer($('#code').value.trim()); };
 const [duLien, cle] = decodeURIComponent(location.hash.slice(1)).split('~');     // #CODE ou #CODE~JETON
