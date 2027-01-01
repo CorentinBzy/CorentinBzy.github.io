@@ -1,7 +1,7 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydldt46';
-import { mettreEnPage, enPdf } from './rendu.js?v=mydldt46';
-import * as depot from './depot.js?v=mydldt46';
-import { dechiffrer } from './coffre.js?v=mydldt46';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydlr7zv';
+import { mettreEnPage, enPdf } from './rendu.js?v=mydlr7zv';
+import * as depot from './depot.js?v=mydlr7zv';
+import { dechiffrer } from './coffre.js?v=mydlr7zv';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}) => Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props);
@@ -16,11 +16,11 @@ const favoris = new Set(memoire.lit('favoris', []));
 const tons = memoire.lit('tons', {});       // dernière tonalité choisie, par partition
 
 const alerte = (t) => { $('#alerte').textContent = t || ''; $('#alerte').hidden = !t; };
-const TITRES = { depot: 'Je dépose ma partition', reglage: 'Régler le dépôt' };
+const TITRES = { depot: 'Je dépose ma partition', complet: 'Je dépose ma partition', reglage: 'Régler le dépôt' };
 const montrer = (vue) => {
-  for (const v of ['entree', 'bibliotheque', 'partition', 'depot', 'merci', 'reglage']) $('#' + v).hidden = v !== vue;
-  $('#retour').hidden = !['partition', 'depot', 'reglage'].includes(vue);
-  $('#lien').hidden = vue !== 'bibliotheque' || !memoire.lit('menu');   // pour Corentin seulement : le lien contient la clé du dépôt
+  for (const v of ['entree', 'bibliotheque', 'partition', 'depot', 'merci', 'complet', 'reglage']) $('#' + v).hidden = v !== vue;
+  $('#retour').hidden = !['partition', 'depot', 'complet', 'reglage'].includes(vue);
+  $('#lien').hidden = vue !== 'bibliotheque';
   $('#titre').textContent = vue === 'partition' ? courante.titre : TITRES[vue] || 'Mes partitions';
 };
 
@@ -152,7 +152,17 @@ function montrerPages() {
   $('#choisir').classList.toggle('clair', !!pages.length);
   $('#envoi').hidden = !pages.length;
 }
-$('#deposer').onclick = () => { history.pushState({ vue: 'depot' }, ''); alerte(''); montrer('depot'); montrerPages(); scrollTo(0, 0); };
+function montrerComplet({ message, telephone }) {
+  $('#complet-message').textContent = message;
+  $('#appeler').hidden = !telephone;
+  if (telephone) { $('#appeler').href = 'tel:' + telephone.replace(/[^+\d]/g, ''); $('#appeler').textContent = 'Appeler Corentin'; }
+  montrer('complet'); scrollTo(0, 0);
+}
+$('#deposer').onclick = async () => {
+  history.pushState({ vue: 'depot' }, ''); alerte(''); montrer('depot'); montrerPages(); scrollTo(0, 0);
+  const plein = await depot.complet(jeton).catch((e) => console.error(e));     // sans réponse : revérifié à l'envoi
+  if (plein && !$('#depot').hidden && !envoi) montrerComplet(plein);
+};
 $('#fichiers').onchange = async (e) => {
   const choisis = [...e.target.files];
   e.target.value = '';
@@ -171,11 +181,15 @@ $('#envoi').onsubmit = async (e) => {
   alerte('');
   montrerPages();
   try {
-    dossier ||= depot.nouveauDossier(titre);
-    await depot.envoyer(jeton, dossier, { titre, compositeur: $('#d-compositeur').value.trim(), depose: new Date().toISOString() }, pages, faites, (i) => { b.textContent = `Envoi de la page ${i + 1} sur ${pages.length}…`; });
-    pages = []; neuf(); e.target.reset();
-    montrer('merci');
-    scrollTo(0, 0);
+    const plein = !faites.size && await depot.complet(jeton);       // un envoi commencé peut toujours finir
+    if (plein) montrerComplet(plein);
+    else {
+      dossier ||= depot.nouveauDossier(titre);
+      await depot.envoyer(jeton, dossier, { titre, compositeur: $('#d-compositeur').value.trim(), depose: new Date().toISOString() }, pages, faites, (i) => { b.textContent = `Envoi de la page ${i + 1} sur ${pages.length}…`; });
+      pages = []; neuf(); e.target.reset();
+      montrer('merci');
+      scrollTo(0, 0);
+    }
   } catch (x) { console.error(x); alerte(x.message); $('#alerte').scrollIntoView({ block: 'center' }); }
   envoi = false; b.disabled = false; $('#fichiers').disabled = false; b.textContent = 'Envoyer';
   montrerPages();

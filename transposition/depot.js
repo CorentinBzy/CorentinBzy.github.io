@@ -76,6 +76,17 @@ export async function enAttente(jeton) {
   return d.filter((x) => x.type === 'dir').map((x) => ({ date: x.name.slice(0, 10), titre: x.name.slice(18) })).reverse();
 }
 
+// Limite par jour, tous utilisateurs confondus : compte les dossiers du jour, lus ou non.
+// Nombre, message et téléphone sont dans `reglages.json` du dépôt privé (rien de personnel ici, qui est public).
+// Rend null s'il reste de la place, sinon les réglages à afficher.
+export async function complet(jeton) {
+  const [attente, lues, r] = await Promise.all(['a-lire', 'lues', 'reglages.json'].map((x) => appel(jeton, x)));
+  const reglages = { parJour: 20, message: 'Les partitions du jour ont déjà été déposées. Revenez demain !' };
+  try { if (r.content) Object.assign(reglages, JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(r.content.replace(/\s/g, '')), (x) => x.charCodeAt(0))))); } catch (e) { console.error(e); }
+  const jour = nouveauDossier('').slice(0, 10);
+  return [...attente, ...lues].filter((x) => x.type === 'dir' && x.name.startsWith(jour)).length < reglages.parJour ? null : reglages;
+}
+
 // Réglage : vérifie que le jeton peut vraiment écrire, puis efface l'essai
 export async function essayer(jeton) {
   const chemin = `essai-${Date.now()}.txt`;
