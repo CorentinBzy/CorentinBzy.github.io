@@ -3,7 +3,8 @@
 Menu « Mes applis » de Corentin (appli installable, style sombre premium), publié par GitHub Pages depuis la branche `main` (racine) à l'adresse https://corentinbzy.github.io/.
 
 - Chaque nouveau site va dans son propre dossier à la racine (`/nom-du-site/index.html`), et sera en ligne à `https://corentinbzy.github.io/nom-du-site/`.
-- Ajouter une carte pour chaque nouveau site dans `index.html` : icône, nom, une ligne courte (affichée sur téléphone) et une phrase (affichée sur ordinateur seulement).
+- Ordre du menu, voulu par Corentin (01/01/2027) : Généalogie en premier, en grande carte (`.une`), c'est la seule utile au quotidien ; toutes les autres en dessous, en lignes compactes, sous « Pour apprendre et m'amuser ».
+- Ajouter une carte pour chaque nouveau site dans `index.html`, dans `.grid` (en dessous) sauf demande contraire : icône, nom et une ligne courte. La phrase `<p>` n'est affichée que sur la grande carte, sur ordinateur.
 - Chaque appli doit avoir un bouton maison qui ramène à `/`.
 - Sur téléphone, le menu s'utilise à la verticale (écran « Tournez votre téléphone » sinon).
 - Noms de dossiers en minuscules, sans espaces ni accents.
