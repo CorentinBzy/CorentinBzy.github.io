@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dépenses</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0d0e11">
+<link rel="icon" href="/depenses/icone.png">
+<link rel="apple-touch-icon" href="/depenses/icone.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Dépenses">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="/depenses/style.css">
+<script type="module" src="/depenses/app.js"></script>
+</head>
+<body>
+
+<form id="entree" hidden>
+  <img src="/depenses/icone.png" width="76" height="76" alt="">
+  <h1>Dépenses</h1>
+  <p>Entre ton code une seule fois sur cet appareil.</p>
+  <label for="code">Code</label>
+  <input id="code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX">
+  <button class="btn plein">Ouvrir</button>
+  <p id="message" role="status"></p>
+  <a href="/">Retour au menu</a>
+</form>
+
+<div id="appli" hidden>
+  <header>
+    <a class="rond" href="/" aria-label="Retour au menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.500 12 3l9 7.500M5 9.500V20h5v-6h4v6h5V9.500"/></svg></a>
+    <h1>Dépenses</h1>
+    <button class="rond" id="reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h.01M12 12h.01M19 12h.01"/></svg></button>
+    <button class="rond accent" id="ajouter" aria-label="Ajouter une dépense"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+  </header>
+
+  <main>
+    <section id="calendrier">
+      <div class="gauche">
+        <div id="total"></div>
+        <div id="mois"></div>
+      </div>
+      <div class="droite">
+        <div id="jour" hidden></div>
+        <div id="suite"></div>
+        <div id="verifier"></div>
+      </div>
+    </section>
+    <section id="abonnement" hidden></section>
+    <section id="fixe" hidden></section>
+  </main>
+
+  <nav aria-label="Rubriques">
+    <button data-vue="calendrier" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>Calendrier</button>
+    <button data-vue="abonnement"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 8a8 8 0 0 0-14 2M5 16a8 8 0 0 0 14-2M19 4v4h-4M5 20v-4h4"/></svg>Abonnements</button>
+    <button data-vue="fixe"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4zM10 20v-5h4v5"/></svg>Frais fixes</button>
+  </nav>
+</div>
+
+<dialog id="fiche" aria-labelledby="fiche-titre"><form method="dialog" novalidate>
+  <div class="tete"><h2 id="fiche-titre"></h2><button type="button" class="rond" data-fermer aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <div class="seg" role="group" aria-label="Type de dépense">
+    <button type="button" data-type="abonnement">Abonnement</button>
+    <button type="button" data-type="fixe">Frais fixe</button>
+  </div>
+  <label for="f-nom">Nom</label>
+  <input id="f-nom" autocomplete="off" maxlength="60">
+  <div class="deux">
+    <div><label for="f-montant">Montant (€)</label><input id="f-montant" inputmode="decimal" autocomplete="off"></div>
+    <div><label for="f-jour">Jour du mois</label><input id="f-jour" inputmode="numeric" autocomplete="off" placeholder="1 à 31"></div>
+  </div>
+  <p class="aide" id="f-aide">Si le montant change chaque mois, indique une moyenne.</p>
+  <div class="deux">
+    <div><label for="f-tous">Fréquence</label><select id="f-tous"></select></div>
+    <div id="f-mois-bloc"><label for="f-mois">Un mois prélevé</label><select id="f-mois"></select></div>
+  </div>
+  <label for="f-note">Note (facultatif)</label>
+  <input id="f-note" autocomplete="off" maxlength="120">
+  <p class="erreur" id="f-erreur" role="alert"></p>
+  <button class="btn plein">Enregistrer</button>
+  <div class="deux" id="f-actions">
+    <button type="button" class="btn" id="f-pause"></button>
+    <button type="button" class="btn rouge" id="f-supprimer">Supprimer</button>
+  </div>
+</form></dialog>
+
+<dialog id="menu" aria-labelledby="menu-titre">
+  <div class="tete"><h2 id="menu-titre">Réglages</h2><button type="button" class="rond" data-fermer aria-label="Fermer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
+  <button class="choix" id="exporter"><b>Enregistrer une sauvegarde</b><span>Un fichier lisible, à garder pour toi. Il sert aussi à passer tes changements sur un autre appareil.</span></button>
+  <button class="choix" id="importer"><b>Ouvrir une sauvegarde</b><span>Ajoute ses dépenses à celles d’ici. Le changement le plus récent est gardé.</span></button>
+  <input type="file" id="fichier" accept=".json,application/json" hidden>
+  <button class="choix rouge" id="effacer"><b>Effacer de cet appareil</b><span>Les changements faits ici et non sauvegardés seront perdus.</span></button>
+  <p class="aide">Ce que tu modifies reste sur cet appareil. L’appli n’est pas reliée à ta banque : elle ne connaît que ce qui y est inscrit.</p>
+</dialog>
+
+<div id="avis" role="status"></div>
+</body>
+</html>

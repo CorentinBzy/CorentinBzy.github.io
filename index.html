@@ -46,23 +46,32 @@ a.app:focus-visible{outline:2px solid var(--c);outline-offset:3px}
 .app p{display:none;margin:4px 0 0;color:var(--mute);font-size:15px}
 .grid .app{grid-template-columns:auto 1fr auto;align-items:center;padding:12px 14px;border-radius:18px;box-shadow:none}
 .grid .go{position:static}
-a.une{padding:22px;border-radius:26px;background:radial-gradient(90% 130% at 0 0,color-mix(in srgb,var(--c) 75%,transparent),transparent 75%),linear-gradient(180deg,var(--card2),var(--card))}
-.une .ico{width:88px;height:88px;border-radius:22px;box-shadow:0 10px 24px -10px var(--c),0 0 0 1px #ffffff14 inset}
-.une b{font-size:28px;line-height:1.15;letter-spacing:-.02em}
-.une span{font-size:16px;color:#c3c5cc}
-@media(min-width:700px){a.une{grid-template-columns:auto 1fr;align-items:center;gap:22px;padding:26px}.une .ico{width:112px;height:112px;border-radius:28px}.une p{display:block;max-width:60ch}}
+.haut{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+a.une{align-content:start;padding:18px;border-radius:26px;background:radial-gradient(90% 130% at 0 0,color-mix(in srgb,var(--c) 75%,transparent),transparent 75%),linear-gradient(180deg,var(--card2),var(--card))}
+.une .ico{width:72px;height:72px;border-radius:19px;box-shadow:0 10px 24px -10px var(--c),0 0 0 1px #ffffff14 inset}
+.une b{font-size:clamp(19px,5.6vw,22px);line-height:1.15;letter-spacing:-.02em}
+.une span{font-size:15px;line-height:1.3;color:#c3c5cc}
+@media(min-width:700px){.haut{gap:14px}a.une{padding:24px}.une .ico{width:88px;height:88px;border-radius:23px}.une b{font-size:26px}.une p{display:block}}
 .go{position:absolute;top:18px;right:18px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#ffffff0d;color:var(--mute);font-size:15px;font-style:normal}
+@media(max-width:369px){.une .go{display:none}}
 footer{margin-top:34px;color:#5d606b;font-size:13px;text-align:center}
 </style>
 <header>
   <div class="hi"><small id="today"></small><h1>Mes applis</h1></div>
   <div class="count" id="count"></div>
 </header>
+<div class="haut">
 <a class="app une" href="/genealogie/" style="--c:#1f5038">
   <div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#1f5038"/><g fill="none" stroke-width="7"><path d="M22 48a10 10 0 0 1 20 0" stroke="#fff"/><path d="M13 48a19 19 0 0 1 9.500-16.450" stroke="#9cc28d"/><path d="M24.500 30.500A19 19 0 0 1 51 48" stroke="#e9c46f"/><path d="M4.500 48A27.500 27.500 0 0 1 30.500 20.500" stroke="#96bcd8"/><path d="M33.500 20.500A27.500 27.500 0 0 1 59.500 48" stroke="#e2a084"/></g></svg></div>
   <div><b>Généalogie</b><span>Arbre de la famille</span><p>L'arbre en éventail, avec les actes, les dates, les lieux et le récit. Réservé à la famille, protégé par un code.</p></div>
   <i class="go" aria-hidden="true">→</i>
 </a>
+<a class="app une" href="/depenses/" style="--c:#8a6416">
+  <div class="ico"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" fill="#f4bd50"/><rect x="13" y="16" width="38" height="35" rx="8" fill="none" stroke="#221800" stroke-width="4.5"/><path d="M13 27h38M23 11v9M41 11v9" stroke="#221800" stroke-width="4.5" stroke-linecap="round"/><circle cx="39" cy="39" r="4.5" fill="#221800"/></svg></div>
+  <div><b>Dépenses</b><span>Abonnements et frais fixes</span><p>Ce qui sera prélevé, combien et quel jour du mois. Protégé par un code.</p></div>
+  <i class="go" aria-hidden="true">→</i>
+</a>
+</div>
 <h2>Pour apprendre et m'amuser</h2>
 <div class="grid">
   <a class="app" href="/cadence/" style="--c:#ff5a36">
