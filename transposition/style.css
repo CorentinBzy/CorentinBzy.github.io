@@ -51,4 +51,13 @@ select,input{width:100%;max-width:520px;min-height:56px;padding:0 14px;border:2p
 .doute{color:#c2570c;fill:#c2570c}.doute path{fill:#c2570c}
 .atelier{position:absolute;left:-9999px;top:0;width:1200px;color:#000}
 @page{size:A4;margin:0}
+/* Flèche de partage : pression douce et onde transparente */
+#lien{position:relative;-webkit-tap-highlight-color:transparent}
+#lien::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#fff;opacity:0;pointer-events:none}
+#lien.presse{animation:presse .5s cubic-bezier(.3,.7,.3,1)}
+#lien.presse::after{animation:onde .6s ease-out}
+#lien path{transition:opacity .25s}#lien .coche,#lien.copie path{opacity:0}#lien.copie .coche{opacity:1}
+@keyframes presse{30%{transform:scale(.86)}}
+@keyframes onde{0%{opacity:.45;transform:scale(.6)}100%{opacity:0;transform:scale(1.55)}}
+@media(prefers-reduced-motion:reduce){#lien.presse{animation:none}#lien.presse::after{animation-name:lueur}@keyframes lueur{0%{opacity:.35}}}
 @media print{header,#alerte,#origine,#commandes,#verifier{display:none!important}body,.feuille{background:#fff!important}main{padding:0;max-width:none}#feuilles{margin:0}.feuille{box-shadow:none;margin:0;width:210mm;height:296.500mm;overflow:hidden;break-after:page}.feuille:last-child{break-after:auto}.doute,.doute path{color:#000;fill:#000}}

@@ -1,7 +1,7 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydl5ag8';
-import { mettreEnPage, enPdf } from './rendu.js?v=mydl5ag8';
-import * as depot from './depot.js?v=mydl5ag8';
-import { dechiffrer } from './coffre.js?v=mydl5ag8';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydldt46';
+import { mettreEnPage, enPdf } from './rendu.js?v=mydldt46';
+import * as depot from './depot.js?v=mydldt46';
+import { dechiffrer } from './coffre.js?v=mydldt46';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}) => Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props);
@@ -198,9 +198,11 @@ $('#reglage').onsubmit = async (e) => {
   b.disabled = false; b.textContent = 'Vérifier';
 };
 $('#lien').onclick = async () => {
+  const b = $('#lien');
+  b.classList.remove('presse'); void b.offsetWidth; b.classList.add('presse');   // petite pression, rejouée à chaque appui
   const url = adresse();
   if (navigator.share && matchMedia('(pointer:coarse)').matches) return navigator.share({ title: 'Mes partitions', url }).catch(() => {});
-  try { await navigator.clipboard.writeText(url); alerte('Lien copié. Il ne reste plus qu\'à le coller dans un message.'); setTimeout(() => alerte(''), 5000); } catch { prompt('Lien à partager', url); }
+  try { await navigator.clipboard.writeText(url); b.classList.add('copie'); clearTimeout(b.fin); b.fin = setTimeout(() => b.classList.remove('copie'), 1400); } catch { prompt('Lien à partager', url); }
 };
 
 $('#retour').onclick = () => history.back();
