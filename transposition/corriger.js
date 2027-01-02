@@ -1,9 +1,9 @@
 // Corriger une partition : on touche une mesure, elle s'affiche en grand, on touche une note, on la change.
 // Les corrections sont gardées dans le dépôt privé (depot.js), dans la tonalité d'origine : elles valent pour toutes les autres.
-import { transposer } from './musique.js?v=myecvlpt';
-import { alterer, appliquer, changerDuree, duree, empreinte, enlever, extraire, hauteurs, lireNotes, monter, nombreDeMesures } from './notes.js?v=myecvlpt';
-import { graverMesure } from './rendu.js?v=myecvlpt';
-import { envoyerSignalement, lireCorrections, modifierCorrections } from './depot.js?v=myecvlpt';
+import { transposer } from './musique.js?v=myed5rvi';
+import { alterer, appliquer, changerDuree, duree, empreinte, enlever, extraire, hauteurs, lireNotes, monter, nombreDeMesures } from './notes.js?v=myed5rvi';
+import { graverMesure } from './rendu.js?v=myed5rvi';
+import { envoyerSignalement, lireCorrections, modifierCorrections } from './depot.js?v=myed5rvi';
 
 const $ = (s) => document.querySelector(s);
 const NOMS = { C: 'do', D: 'ré', E: 'mi', F: 'fa', G: 'sol', A: 'la', B: 'si' };

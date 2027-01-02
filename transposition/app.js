@@ -1,8 +1,8 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myecvlpt';
-import { mettreEnPage, enPdf } from './rendu.js?v=myecvlpt';
-import * as depot from './depot.js?v=myecvlpt';
-import * as corriger from './corriger.js?v=myecvlpt';
-import { dechiffrer } from './coffre.js?v=myecvlpt';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myed5rvi';
+import { mettreEnPage, enPdf } from './rendu.js?v=myed5rvi';
+import * as depot from './depot.js?v=myed5rvi';
+import * as corriger from './corriger.js?v=myed5rvi';
+import { dechiffrer } from './coffre.js?v=myed5rvi';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };
@@ -131,8 +131,8 @@ function entete() {
   const groupe = (nom, cs) => { const g = el('optgroup', '', { label: nom }); g.append(...cs.map((x) => el('option', x % 12 ? nomTonalite(ton, q, x) + armure(decalage(q, x).quintes) : 'une octave entière', { value: x, selected: x === c }))); return g; };
   const suite = [...Array(12).keys()].map((x) => x + 1);
   $('#choix').replaceChildren(el('option', `${nomTonalite(ton, q, 0)} (original)`, { value: 0, selected: !c }), groupe('Plus grave', suite.map((x) => -x)), groupe('Plus aigu', suite));
-  const n = Math.abs(c), tons = `${n === 1 ? '' : Math.floor(n / 2)}${n % 2 ? '½' : ''}`;
-  $('#compteur').textContent = `${c > 0 ? '+' : c < 0 ? '−' : ''}${tons} ton${n > 3 ? 's' : ''}`;   // écart avec l'original
+  // écart avec l'original, « +1,5 ton » ; rien dans le ton original, où c'est « Ton original » qui est allumé
+  $('#compteur').textContent = c ? `${c > 0 ? '+' : '−'}${String(Math.abs(c) / 2).replace('.', ',')} ton${Math.abs(c) > 3 ? 's' : ''}` : '';
   const aime = favoris.has(p.id);
   $('#favori').setAttribute('aria-pressed', aime);
 
