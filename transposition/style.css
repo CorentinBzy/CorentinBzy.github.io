@@ -51,8 +51,9 @@ select,input{width:100%;max-width:520px;min-height:56px;padding:0 14px;border:2p
 #p-titre{font-size:clamp(25px,6vw,34px);margin:0}
 #origine{margin:4px 0 16px;font-size:17px;color:var(--gris)}#origine b{color:var(--encre)}#origine>b:first-child{font-size:20px;font-weight:500}
 #tonalite{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}#tonalite select{flex:1 1 200px;max-width:none;min-height:50px}
-#tons{flex:1 1 320px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-#tons button{min-height:56px;padding:4px 2px;border:2px solid var(--trait);border-radius:12px;background:var(--carte);color:inherit;font:inherit;font-size:16px;font-weight:600;line-height:1.2;cursor:pointer}
+#tons{flex:1 1 320px;display:grid;grid-template-columns:1fr 1fr 1.45fr 1fr 1fr;gap:6px}
+#tons button{touch-action:manipulation;min-height:56px;padding:4px 2px;border:2px solid var(--trait);border-radius:12px;background:var(--carte);color:inherit;font:inherit;font-size:16px;font-weight:600;line-height:1.2;cursor:pointer}
+@media(max-width:390px){#tons button{word-spacing:100vw}}   /* un mot par ligne, pareil sur les cinq */
 #tons button[aria-pressed=true]{background:var(--rouge);border-color:var(--rouge);color:#fff}
 #actions{display:flex;gap:6px;margin:10px 0 0}
 #actions button{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:58px;padding:4px 2px;border:0;border-radius:12px;background:none;color:var(--accent);font:inherit;font-size:16px;font-weight:600;cursor:pointer}
@@ -61,7 +62,7 @@ select,input{width:100%;max-width:520px;min-height:56px;padding:0 14px;border:2p
 #favori[aria-pressed=true] svg{fill:currentColor}
 #feuilles{margin-top:14px}.feuille{position:relative}
 .cadre{position:absolute;border:2px solid #c2570c;border-radius:6px;background:#c2570c1f;pointer-events:none}
-#feuilles .doute{cursor:pointer}
+#feuilles .doute{cursor:pointer}#feuilles.change{opacity:.35}
 #avis{font-size:16px;color:var(--gris);margin-bottom:70px}
 #verifier{display:none}
 .gestes{display:flex;flex-wrap:wrap;gap:8px}

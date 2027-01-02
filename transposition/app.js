@@ -1,8 +1,8 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myecec8j';
-import { mettreEnPage, enPdf } from './rendu.js?v=myecec8j';
-import * as depot from './depot.js?v=myecec8j';
-import * as corriger from './corriger.js?v=myecec8j';
-import { dechiffrer } from './coffre.js?v=myecec8j';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myecp7oe';
+import { mettreEnPage, enPdf } from './rendu.js?v=myecp7oe';
+import * as depot from './depot.js?v=myecp7oe';
+import * as corriger from './corriger.js?v=myecp7oe';
+import { dechiffrer } from './coffre.js?v=myecp7oe';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };
@@ -115,19 +115,33 @@ function ouvrir(p) {
   if (jeton) corriger.charger(jeton, p).then((nouveau) => { if (nouveau && courante === p && !$('#partition').hidden) afficher(); }).catch((e) => console.error(e));
 }
 
-function afficher() {
+// Le haut de la page d'abord, puis la musique, plus longue à dessiner
+function afficher() { entete(); graver(); }
+
+function entete() {
   const p = courante, un = p.pages[0], q = armureDe(un.abc), ton = lireTonalite(un.tonalite, un.abc);
   const armure = (n) => ` (${nomArmure(n)})`;
+  // rien ici ne change de hauteur avec la tonalité : les boutons restent sous le doigt
   $('#p-titre').textContent = p.titre;
-  $('#origine').replaceChildren(el('b', p.compositeur), el('br'), 'Original en ', el('b', nomTonalite(ton, q, 0)), armure(q) + (c ? ', maintenant en ' : ''), ...(c ? [el('b', nomTonalite(ton, q, c)), armure(decalage(q, c).quintes)] : []));
-  document.querySelectorAll('#tons button').forEach((b) => b.setAttribute('aria-pressed', +b.dataset.c === c));
-  const groupe = (nom, cs) => { const g = el('optgroup', '', { label: nom }); g.append(...cs.map((x) => el('option', x % 12 ? nomTonalite(ton, q, x) : 'une octave entière', { value: x, selected: x === c }))); return g; };
+  $('#origine').replaceChildren(el('b', p.compositeur), el('br'), 'Original en ', el('b', nomTonalite(ton, q, 0)), armure(q));
+  document.querySelectorAll('#tons button').forEach((b) => {
+    const pas = +b.dataset.pas;
+    if (pas) b.disabled = Math.abs(c + pas) > 12; else b.setAttribute('aria-pressed', !c);
+  });
+  const groupe = (nom, cs) => { const g = el('optgroup', '', { label: nom }); g.append(...cs.map((x) => el('option', x % 12 ? nomTonalite(ton, q, x) + armure(decalage(q, x).quintes) : 'une octave entière', { value: x, selected: x === c }))); return g; };
   const suite = [...Array(12).keys()].map((x) => x + 1);
   $('#choix').replaceChildren(el('option', `${nomTonalite(ton, q, 0)} (original)`, { value: 0, selected: !c }), groupe('Plus grave', suite.map((x) => -x)), groupe('Plus aigu', suite));
   const aime = favoris.has(p.id);
   $('#favori').setAttribute('aria-pressed', aime);
 
   $('#corriger').hidden = !jeton;
+}
+
+let attend = 0;                                       // musique à redessiner
+function graver() {
+  clearTimeout(attend); attend = 0;
+  $('#feuilles').classList.remove('change');
+  const p = courante, un = p.pages[0], q = armureDe(un.abc), ton = lireTonalite(un.tonalite, un.abc);
   doutes = [];
   // Écrit en petit en haut de chaque feuille transposée, donc aussi à l'impression et dans le PDF
   const original = nomTonalite(ton, q, 0);
@@ -251,8 +265,14 @@ $('#feuilles').onclick = (e) => {
   if (z) montrerDoute(z, false);
 };
 
-const changer = (n) => { c = n; tons[courante.id] = c; memoire.ecrit('tons', tons); afficher(); };
-$('#tons').onclick = (e) => { const b = e.target.closest('button'); if (b) changer(+b.dataset.c); };
+const changer = (n) => { c = n; tons[courante.id] = c; memoire.ecrit('tons', tons); entete();
+  // plusieurs clics de suite : la musique n'est redessinée qu'une fois, après le dernier
+  clearTimeout(attend); attend = setTimeout(graver, 250); $('#feuilles').classList.add('change');
+};
+// imprimer, enregistrer ou corriger juste après un clic : la musique doit être à jour
+$('#partition').addEventListener('click', (e) => { if (attend && !e.target.closest('#tonalite')) graver(); }, true);
+addEventListener('beforeprint', () => { if (attend) graver(); });
+$('#tons').onclick = (e) => { const b = e.target.closest('button'); if (b) changer(+b.dataset.pas && c + +b.dataset.pas); };   // les clics s'ajoutent
 $('#choix').onchange = (e) => changer(+e.target.value);
 $('#favori').onclick = () => { const { id } = courante; favoris.has(id) ? favoris.delete(id) : favoris.add(id); memoire.ecrit('favoris', [...favoris]); afficher(); };
 $('#imprimer').onclick = () => print();
@@ -263,7 +283,7 @@ $('#pdf').onclick = async () => {
   alerte('');
   try {
     const pdf = await enPdf([...document.querySelectorAll('.feuille > svg')]);
-    const nom = `${courante.titre} - ${$('#choix').selectedOptions[0].textContent.replace(' (original)', '')}.pdf`.replace(/[\\/:*?"<>|]/g, ' ');
+    const nom = `${courante.titre} - ${$('#choix').selectedOptions[0].textContent.replace(/ \(.*/, '')}.pdf`.replace(/[\\/:*?"<>|]/g, ' ');
     const f = new File([pdf], nom, { type: 'application/pdf' });
     if (matchMedia('(pointer:coarse)').matches && navigator.canShare?.({ files: [f] })) await navigator.share({ files: [f] });
     else { const a = el('a', '', { href: URL.createObjectURL(pdf), download: nom }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 60000); }
