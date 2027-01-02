@@ -19,17 +19,22 @@ p{margin:10px 0;max-width:62ch}
 .clair{background:var(--carte);color:var(--accent);border-color:var(--accent)}
 button:disabled{opacity:.5;cursor:default}
 .ligne{display:flex;flex-wrap:wrap;gap:12px;margin:20px 0 0}
-#liste section{display:grid;gap:10px;margin:28px 0 0}#liste h2{margin:0}
+#liste section{display:grid;gap:10px;margin:22px 0 0}#liste h2{margin:0}
 #liste button{display:block;width:100%;padding:18px 20px;border:1px solid var(--trait);border-radius:14px;background:var(--carte);color:inherit;font:inherit;text-align:start;cursor:pointer}
 #liste b{display:block;font-size:21px;overflow-wrap:anywhere}#liste span{color:var(--gris)}
 #entree{display:grid;gap:14px;max-width:520px}
-#recherche{max-width:none}
-#tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
-#tri button{min-height:52px;padding:4px 6px;border:2px solid var(--trait);border-radius:14px;background:var(--carte);color:inherit;font:inherit;font-size:17px;font-weight:600;line-height:1.2;cursor:pointer}
-#tri button[aria-pressed=true]{background:var(--encre);border-color:var(--encre);color:var(--fond)}
-#deposer{width:100%;margin-bottom:26px;gap:14px;background:var(--or);border-color:var(--or);color:#2a1606;box-shadow:0 3px 12px #0003}
+#vues{display:flex;gap:4px;padding:4px;margin-bottom:14px;border-radius:14px;background:color-mix(in srgb,var(--encre) 9%,transparent)}
+#vues button{flex:1;min-height:44px;padding:0 8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
+#vues button[aria-pressed=true]{background:var(--carte);color:var(--accent);box-shadow:0 1px 4px #0003}
+@media(prefers-color-scheme:dark){#vues button[aria-pressed=true]{background:var(--trait)}#vues button[aria-pressed=true] span{color:inherit}}
+#vues span{margin-inline-start:4px;font-weight:500;color:var(--gris)}
+#chercher{display:flex;gap:6px}#recherche{flex:1;width:auto;max-width:none;min-height:48px;border-width:1px}
+#tri{flex:none;width:auto;min-height:48px;padding:0 2px 0 8px;border:0;background:none;color:var(--gris);font-size:16px}
+#deposees{list-style:none;margin:20px 0 0;padding:0}#deposees li{padding:12px 4px;border-bottom:1px solid var(--trait)}
+#deposees b{display:block;overflow-wrap:anywhere}#deposees span,#deposees .vide{color:var(--gris);font-size:17px}#deposees .vide{border:0}
+#deposer{width:100%;margin-bottom:18px;gap:14px;background:var(--or);border-color:var(--or);color:#2a1606;box-shadow:0 3px 12px #0003}
 #deposer svg{flex:none;width:28px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round}
-#attente{margin-top:32px}#reglages{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
+#reglages{display:flex;flex-wrap:wrap;gap:12px;margin-top:40px}
 #reglage{max-width:620px}#reglage .bouton,#envoi .bouton{margin-top:20px}#envoi label{margin-top:18px}#envoi .bouton{width:100%;max-width:520px}
 #fichiers{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
 label.bouton{display:flex;margin:0;max-width:520px}

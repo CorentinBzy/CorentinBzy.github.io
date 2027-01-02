@@ -1,8 +1,8 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myebi1ef';
-import { mettreEnPage, enPdf } from './rendu.js?v=myebi1ef';
-import * as depot from './depot.js?v=myebi1ef';
-import * as corriger from './corriger.js?v=myebi1ef';
-import { dechiffrer } from './coffre.js?v=myebi1ef';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myebvict';
+import { mettreEnPage, enPdf } from './rendu.js?v=myebvict';
+import * as depot from './depot.js?v=myebvict';
+import * as corriger from './corriger.js?v=myebvict';
+import { dechiffrer } from './coffre.js?v=myebvict';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };
@@ -42,7 +42,8 @@ function ligne(p, avecCompositeur) {
 }
 
 function lister() {
-  document.querySelectorAll('#tri button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.tri === tri));
+  $('#tri').value = tri;
+  listerAttente();
   const mots = simple($('#recherche').value).split(' ').filter(Boolean);
   const vues = biblio.filter((p) => { const t = simple(`${p.titre} ${p.compositeur}`); return mots.every((m) => t.includes(m)); });
   const groupes = [];
@@ -63,7 +64,25 @@ function lister() {
   if (!vues.length) $('#liste').append(el('p', mots.length ? 'Aucune partition trouvée. Essayez avec un seul mot.' : 'Aucune partition pour le moment.'));
 }
 $('#recherche').oninput = lister;
-$('#tri').onclick = (e) => { const b = e.target.closest('button'); if (b) { tri = b.dataset.tri; memoire.ecrit('tri', tri); lister(); } };
+$('#tri').onchange = (e) => { tri = e.target.value; memoire.ecrit('tri', tri); lister(); };
+
+// Deux onglets : les partitions prêtes, et celles déposées qui attendent d'être recopiées
+let vue = 'pretes', deposees = null;           // null : pas de clé de dépôt ou pas de réponse, donc pas d'onglets
+function listerAttente() {
+  if (!deposees) vue = 'pretes';
+  const enAttente = vue === 'attente', mots = simple($('#recherche').value).split(' ').filter(Boolean);
+  $('#vues').hidden = !deposees;
+  document.querySelectorAll('#vues button').forEach((b) => {
+    b.setAttribute('aria-pressed', b.dataset.vue === vue);
+    b.querySelector('span').textContent = (b.dataset.vue === 'attente' ? deposees?.length : biblio.length) || '';
+  });
+  $('#liste').hidden = $('#tri').hidden = enAttente;
+  $('#deposees').hidden = !enAttente;
+  const vues = (deposees || []).filter((x) => mots.every((m) => simple(x.titre).includes(m)));
+  $('#deposees').replaceChildren(...vues.map((x) => { const li = el('li'); li.append(el('b', x.titre), el('span', `déposée le ${new Date(x.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`)); return li; }));
+  if (!vues.length) $('#deposees').append(el('li', mots.length ? 'Aucune partition trouvée. Essayez avec un seul mot.' : "Rien en attente : toutes les partitions sont prêtes.", { className: 'vide' }));
+}
+$('#vues').onclick = (e) => { const b = e.target.closest('button'); if (b) { vue = b.dataset.vue; lister(); } };
 
 // --- Une partition ---
 
@@ -260,12 +279,10 @@ let jeton = null, pages = [], faites = new Set(), dossier = null, envoi = false;
 async function attente() {
   $('#deposer').hidden = !jeton;
   $('#reglages').hidden = !memoire.lit('menu') || !!jeton;
-  $('#attente').hidden = true;
-  if (!jeton) return;
+  if (!jeton) { deposees = null; return listerAttente(); }
   try {
     const d = await depot.enAttente(jeton);
-    $('#deposees').replaceChildren(...d.map((x) => el('li', `${x.titre}, déposée le ${new Date(x.date + 'T12:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' })}`)));
-    $('#attente').hidden = !d.length;
+    deposees = d; listerAttente();
   } catch (e) {
     console.error(e);
     if (e.raison === 'jeton') $('#reglages').hidden = !memoire.lit('menu');   // clé refusée : le réglage revient
@@ -330,7 +347,7 @@ $('#envoi').onsubmit = async (e) => {
   envoi = false; b.disabled = false; $('#fichiers').disabled = false; b.textContent = 'Envoyer';
   montrerPages();
 };
-$('#fini').onclick = () => history.back();
+$('#fini').onclick = () => { deposees ||= []; vue = 'attente'; $('#recherche').value = ''; history.back(); };
 
 // Réglage, réservé à qui ouvre l'appli depuis le menu
 // Un lien partagé collé en entier (…#CODE~JETON), ou seulement le code, ou seulement le jeton

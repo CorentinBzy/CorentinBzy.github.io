@@ -11,7 +11,7 @@
 <link rel="icon" href="icone.png">
 <link rel="apple-touch-icon" href="icone.png">
 <meta name="apple-mobile-web-app-title" content="Partitions">
-<link rel="stylesheet" href="style.css?v=myebi1ef">
+<link rel="stylesheet" href="style.css?v=myebvict">
 </head>
 <body>
 <header>
@@ -32,13 +32,13 @@
 
   <section id="bibliotheque" hidden>
     <button id="deposer" class="bouton grand" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v16M4 12h16"/></svg>Je dépose ma partition</button>
-    <label for="recherche">Chercher un titre ou un compositeur</label>
-    <input type="search" id="recherche" autocomplete="off" enterkeyhint="search">
-    <div id="tri" role="group" aria-label="Ranger par">
-      <button data-tri="compositeur">Par compositeur</button><button data-tri="titre">Par titre</button><button data-tri="ajout">Plus récentes</button>
+    <div id="vues" role="group" aria-label="Partitions affichées" hidden><button data-vue="pretes">Prêtes <span></span></button><button data-vue="attente">En attente <span></span></button></div>
+    <div id="chercher">
+      <input type="search" id="recherche" aria-label="Chercher un titre ou un compositeur" placeholder="Chercher" autocomplete="off" enterkeyhint="search">
+      <select id="tri" aria-label="Ranger par"><option value="compositeur">Compositeur</option><option value="titre">Titre</option><option value="ajout">Récentes</option></select>
     </div>
     <div id="liste"></div>
-    <div id="attente" hidden><h2>Bientôt dans la bibliothèque</h2><ul id="deposees"></ul></div>
+    <ul id="deposees" hidden></ul>
     <div id="reglages" hidden><button id="regler" class="bouton clair">Régler le dépôt de partitions</button></div>
   </section>
 
@@ -112,6 +112,6 @@
     <p id="bravo" role="status" hidden></p>
   </section>
 </main>
-<script type="module" src="app.js?v=myebi1ef"></script>
+<script type="module" src="app.js?v=myebvict"></script>
 </body>
 </html>
