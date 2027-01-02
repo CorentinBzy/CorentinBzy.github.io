@@ -1,8 +1,8 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myec86dx';
-import { mettreEnPage, enPdf } from './rendu.js?v=myec86dx';
-import * as depot from './depot.js?v=myec86dx';
-import * as corriger from './corriger.js?v=myec86dx';
-import { dechiffrer } from './coffre.js?v=myec86dx';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myecec8j';
+import { mettreEnPage, enPdf } from './rendu.js?v=myecec8j';
+import * as depot from './depot.js?v=myecec8j';
+import * as corriger from './corriger.js?v=myecec8j';
+import { dechiffrer } from './coffre.js?v=myecec8j';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };

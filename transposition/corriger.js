@@ -1,9 +1,9 @@
 // Corriger une partition : on touche une mesure, elle s'affiche en grand, on touche une note, on la change.
 // Les corrections sont gardées dans le dépôt privé (depot.js), dans la tonalité d'origine : elles valent pour toutes les autres.
-import { transposer } from './musique.js?v=myec86dx';
-import { alterer, appliquer, changerDuree, duree, empreinte, enlever, extraire, hauteurs, lireNotes, monter, nombreDeMesures } from './notes.js?v=myec86dx';
-import { graverMesure } from './rendu.js?v=myec86dx';
-import { envoyerSignalement, lireCorrections, modifierCorrections } from './depot.js?v=myec86dx';
+import { transposer } from './musique.js?v=myecec8j';
+import { alterer, appliquer, changerDuree, duree, empreinte, enlever, extraire, hauteurs, lireNotes, monter, nombreDeMesures } from './notes.js?v=myecec8j';
+import { graverMesure } from './rendu.js?v=myecec8j';
+import { envoyerSignalement, lireCorrections, modifierCorrections } from './depot.js?v=myecec8j';
 
 const $ = (s) => document.querySelector(s);
 const NOMS = { C: 'do', D: 'ré', E: 'mi', F: 'fa', G: 'sol', A: 'la', B: 'si' };
@@ -49,6 +49,7 @@ export function ouvrirMesure(jeton, p, i, n, c, { fini, alerte }) {
 function dessiner() {
   const abc = actuel(), vue = extraire(transposer(abc, e.c), e.n), { notes } = lireNotes(abc);
   $('#mesure-nom').textContent = (e.p.pages.length > 1 ? `Page ${e.i + 1}, mesure ` : 'Mesure ') + e.n;
+  $('#mesure-nom').classList.toggle('seule', e.p.pages.length < 2);
   $('#mesure-avant').disabled = e.n < 2; $('#mesure-apres').disabled = e.n >= nombreDeMesures(abc);
   const g = graverMesure(vue.abc, vue.suite);
   $('#loupe').replaceChildren(g.svg);

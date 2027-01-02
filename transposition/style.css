@@ -88,7 +88,8 @@ select,input{width:100%;max-width:520px;min-height:56px;padding:0 14px;border:2p
 .choisir #feuilles{cursor:pointer;scroll-margin-top:90px}.choisir .feuille{outline:3px solid var(--or)}
 #choisir-mesure button,.gestes button,.choix button,#mesures button{min-height:50px;padding:4px 14px;border:2px solid var(--trait);border-radius:12px;background:var(--carte);color:var(--encre);font:inherit;font-size:18px;font-weight:600;cursor:pointer}
 #choisir-mesure button{flex:none}
-#mesures{display:flex;align-items:center;justify-content:space-between;gap:12px}#mesures h2{margin:0}#mesures button{min-width:58px}
+/* largeur du titre fixe : les flèches ne bougent pas quand le numéro change */
+#mesures{display:flex;align-items:center;gap:6px}#mesures h2{flex:0 1 10.4em;margin:0;font-size:21px;text-align:center;font-variant-numeric:tabular-nums}#mesures h2.seule{flex-basis:6.4em}#mesures button{flex:none;min-width:54px}
 #correction h3{font-size:19px;margin:20px 0 8px}
 #loupe{background:var(--feuille);color:#000;border-radius:14px;padding:8px;cursor:pointer;max-width:620px}#loupe svg{display:block;width:100%;height:auto;max-height:60vh}
 .choisie,.choisie path{fill:#1459c7;color:#1459c7}

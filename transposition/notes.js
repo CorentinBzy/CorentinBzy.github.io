@@ -1,6 +1,6 @@
 // Les notes d'une partition ABC, une par une : les repérer, les modifier, appliquer des corrections.
 // Partagé avec outil.mjs. Aucune correction ne touche à autre chose qu'au texte d'une note, d'un accord ou d'un silence.
-import { decalage, decalerNote, lireArmure } from './musique.js?v=myec86dx';
+import { decalage, decalerNote, lireArmure } from './musique.js?v=myecec8j';
 
 const NOTE = "(?:\\^\\^|\\^|__|_|=)?[A-Ga-g][,']{0,4}", DUREE = '\\d{0,2}(?:\\/{1,3}\\d{0,2})?';
 const ACCORD = `\\[(?:${NOTE}${DUREE}-?)+\\]`;
