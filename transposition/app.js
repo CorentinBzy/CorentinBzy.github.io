@@ -1,8 +1,8 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=mydniz5c';
-import { mettreEnPage, enPdf } from './rendu.js?v=mydniz5c';
-import * as depot from './depot.js?v=mydniz5c';
-import * as corriger from './corriger.js?v=mydniz5c';
-import { dechiffrer } from './coffre.js?v=mydniz5c';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myebi1ef';
+import { mettreEnPage, enPdf } from './rendu.js?v=myebi1ef';
+import * as depot from './depot.js?v=myebi1ef';
+import * as corriger from './corriger.js?v=myebi1ef';
+import { dechiffrer } from './coffre.js?v=myebi1ef';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };
@@ -333,18 +333,25 @@ $('#envoi').onsubmit = async (e) => {
 $('#fini').onclick = () => history.back();
 
 // Réglage, réservé à qui ouvre l'appli depuis le menu
+// Un lien partagé collé en entier (…#CODE~JETON), ou seulement le code, ou seulement le jeton
+function clesDe(texte) {
+  const t = texte.trim(), jeton = t.match(/github_pat_\w+/)?.[0] || '';
+  let suite = t.includes('#') ? t.slice(t.indexOf('#') + 1) : t;
+  try { suite = decodeURIComponent(suite); } catch {}
+  return { jeton, code: suite.startsWith('github_pat_') ? '' : suite.split('~')[0].trim() };
+}
 const adresse = () => location.origin + location.pathname + '#' + memoire.lit('code') + (jeton ? '~' + jeton : '');
 $('#regler').onclick = () => { history.pushState({ vue: 'reglage' }, ''); alerte(''); montrer('reglage'); };
 $('#reglage').onsubmit = async (e) => {
   e.preventDefault();
-  const b = e.target.querySelector('button'), t = $('#jeton').value.trim();
+  const b = e.target.querySelector('button'), t = clesDe($('#jeton').value).jeton;
   b.disabled = true; b.textContent = 'Vérification…'; alerte('');
   try {
-    if (!/^github_pat_\w+$/.test(t)) throw new Error('Ce jeton est incomplet : il commence par « github_pat_ ».');
+    if (!/^github_pat_\w+$/.test(t)) throw new Error('Ce lien ne contient pas la clé du dépôt. Copiez-le avec la flèche de partage, sur un appareil où « Je dépose ma partition » est visible.');
     await depot.essayer(t);
     jeton = t; memoire.ecrit('jeton', t); $('#jeton').value = '';
     history.back();
-  } catch (x) { console.error(x); alerte(x.raison === 'jeton' ? "GitHub refuse ce jeton. Vérifiez qu'il donne accès au dépôt partitions-a-lire, avec « Contents : Read and write »." : x.message); }
+  } catch (x) { console.error(x); alerte(x.raison === 'jeton' ? "GitHub refuse cette clé. Recopiez le lien, ou vérifiez que le jeton donne accès au dépôt partitions-a-lire, avec « Contents : Read and write »." : x.message); }
   b.disabled = false; b.textContent = 'Vérifier';
 };
 $('#lien').onclick = async () => {
@@ -398,7 +405,12 @@ async function entrer(code) {
   attente();
   graveur().catch((e) => console.error(e));
 }
-$('#entree').onsubmit = (e) => { e.preventDefault(); entrer($('#code').value.trim()); };
+$('#entree').onsubmit = (e) => {
+  e.preventDefault();
+  const cles = clesDe($('#code').value);
+  if (cles.jeton) { jeton = cles.jeton; memoire.ecrit('jeton', jeton); }
+  entrer(cles.code);
+};
 const [duLien, cle] = decodeURIComponent(location.hash.slice(1)).split('~');     // #CODE ou #CODE~JETON
 if (cle) memoire.ecrit('jeton', cle);
 jeton = cle || memoire.lit('jeton');
