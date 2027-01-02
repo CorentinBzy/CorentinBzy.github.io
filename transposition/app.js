@@ -1,8 +1,8 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myebvict';
-import { mettreEnPage, enPdf } from './rendu.js?v=myebvict';
-import * as depot from './depot.js?v=myebvict';
-import * as corriger from './corriger.js?v=myebvict';
-import { dechiffrer } from './coffre.js?v=myebvict';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myec4z0r';
+import { mettreEnPage, enPdf } from './rendu.js?v=myec4z0r';
+import * as depot from './depot.js?v=myec4z0r';
+import * as corriger from './corriger.js?v=myec4z0r';
+import { dechiffrer } from './coffre.js?v=myec4z0r';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };
@@ -130,9 +130,12 @@ function afficher() {
 
   $('#corriger').hidden = !jeton;
   doutes = [];
+  // Écrit en petit en haut de chaque feuille transposée, donc aussi à l'impression et dans le PDF
+  const original = nomTonalite(ton, q, 0);
+  const mention = !c ? '' : c % 12 ? `Transposée en ${nomTonalite(ton, q, c)} (original en ${original})` : `En ${original}, une octave plus ${c > 0 ? 'haut' : 'bas'}`;
   $('#feuilles').replaceChildren(...p.pages.flatMap((x, i) => {
     const { abc, justes } = corriger.pageCorrigee(p, i), vus = x.doutes.filter((z) => !justes.includes(z.mesure));
-    const { feuilles, fausses } = mettreEnPage(transposer(abc, c), vus.map((z) => z.mesure), justes);
+    const { feuilles, fausses } = mettreEnPage(transposer(abc, c), vus.map((z) => z.mesure), justes, mention);
     const tous = [...vus, ...fausses.filter((m) => !vus.some((z) => z.mesure === m)).map((m) => ({ mesure: m, texte: 'le compte des temps ne tombe pas juste' }))];
     doutes.push(...tous.sort((a, b) => a.mesure - b.mesure).map((z) => ({ ...z, page: i })));
     return feuilles.map((f) => { const w = el('div', '', { className: 'feuille' }); w.append(f); w.dataset.page = i; return w; });

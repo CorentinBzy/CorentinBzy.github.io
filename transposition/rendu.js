@@ -1,6 +1,6 @@
 // De la notation ABC aux pages A4 : gravure (ABCJS), mise en page, PDF.
-import { mesuresFausses } from './musique.js?v=myebvict';
-import { lireNotes } from './notes.js?v=myebvict';
+import { mesuresFausses } from './musique.js?v=myec4z0r';
+import { lireNotes } from './notes.js?v=myec4z0r';
 
 const A4 = { l: 210, h: 297, marge: 12 };            // mm
 const UTILE = (A4.h - 2 * A4.marge) / (A4.l - 2 * A4.marge);
@@ -50,7 +50,7 @@ export function graverMesure(abc, suite) {
 }
 
 // Renvoie { feuilles: [<svg>…] par page A4, fausses: [n° de mesure] }
-export function mettreEnPage(abc, doutes = [], justes = []) {
+export function mettreEnPage(abc, doutes = [], justes = [], mention = '') {
   let r, total, larg;
   for (const l of LARGEURS) {
     r = graver(abc, l);
@@ -71,11 +71,11 @@ export function mettreEnPage(abc, doutes = [], justes = []) {
   }
   const fausses = mesuresFausses(r.tune).filter((n) => !justes.includes(n));
   const aVoir = new Set([...doutes, ...fausses]);
-  return { fausses, feuilles: groupes.map((g) => feuille(g, larg, aVoir)) };
+  return { fausses, feuilles: groupes.map((g) => feuille(g, larg, aVoir, mention)) };
 }
 
 const NS = 'http://www.w3.org/2000/svg';
-function feuille(groupe, larg, aVoir) {
+function feuille(groupe, larg, aVoir, mention) {
   const k = (A4.l - 2 * A4.marge) / larg;
   const svg = document.createElementNS(NS, 'svg');
   svg.setAttribute('xmlns', NS);
@@ -88,6 +88,12 @@ function feuille(groupe, larg, aVoir) {
   const g = document.createElementNS(NS, 'g');
   g.setAttribute('transform', `translate(${A4.marge} ${A4.marge}) scale(${k * ajuste})`);
   svg.append(g);
+  if (mention) {                                      // dans la marge du haut, sans déplacer la musique
+    const t = document.createElementNS(NS, 'text');
+    for (const [nom, v] of Object.entries({ x: A4.marge, y: 9.5, 'font-family': 'Georgia, serif', 'font-size': 3.6, 'font-style': 'italic', fill: '#444' })) t.setAttribute(nom, v);
+    t.textContent = mention;
+    svg.append(t);
+  }
   let y = 0;
   for (const { s, h, l } of groupe) {
     s.setAttribute('x', 0); s.setAttribute('y', y);
