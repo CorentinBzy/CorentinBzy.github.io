@@ -26,8 +26,7 @@ button:disabled{opacity:.5;cursor:default}
 #vues{display:flex;gap:4px;padding:4px;margin-bottom:14px;border-radius:14px;background:color-mix(in srgb,var(--encre) 9%,transparent)}
 #vues button{flex:1;min-height:44px;padding:0 8px;border:0;border-radius:10px;background:none;color:inherit;font:inherit;font-size:17px;font-weight:600;cursor:pointer}
 #vues button[aria-pressed=true]{background:var(--carte);color:var(--accent);box-shadow:0 1px 4px #0003}
-@media(prefers-color-scheme:dark){#vues button[aria-pressed=true]{background:var(--trait)}#vues button[aria-pressed=true] span{color:inherit}}
-#vues span{margin-inline-start:4px;font-weight:500;color:var(--gris)}
+@media(prefers-color-scheme:dark){#vues button[aria-pressed=true]{background:var(--trait)}}
 #chercher{display:flex;gap:6px}#recherche{flex:1;width:auto;max-width:none;min-height:48px;border-width:1px}
 #tri{flex:none;width:auto;min-height:48px;padding:0 2px 0 8px;border:0;background:none;color:var(--gris);font-size:16px}
 #deposees{list-style:none;margin:20px 0 0;padding:0}#deposees li{padding:12px 4px;border-bottom:1px solid var(--trait)}

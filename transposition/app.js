@@ -1,8 +1,8 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myec4z0r';
-import { mettreEnPage, enPdf } from './rendu.js?v=myec4z0r';
-import * as depot from './depot.js?v=myec4z0r';
-import * as corriger from './corriger.js?v=myec4z0r';
-import { dechiffrer } from './coffre.js?v=myec4z0r';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myec86dx';
+import { mettreEnPage, enPdf } from './rendu.js?v=myec86dx';
+import * as depot from './depot.js?v=myec86dx';
+import * as corriger from './corriger.js?v=myec86dx';
+import { dechiffrer } from './coffre.js?v=myec86dx';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };
@@ -74,7 +74,6 @@ function listerAttente() {
   $('#vues').hidden = !deposees;
   document.querySelectorAll('#vues button').forEach((b) => {
     b.setAttribute('aria-pressed', b.dataset.vue === vue);
-    b.querySelector('span').textContent = (b.dataset.vue === 'attente' ? deposees?.length : biblio.length) || '';
   });
   $('#liste').hidden = $('#tri').hidden = enAttente;
   $('#deposees').hidden = !enAttente;
