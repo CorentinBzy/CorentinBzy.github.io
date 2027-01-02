@@ -50,7 +50,8 @@ select,input{width:100%;max-width:520px;min-height:56px;padding:0 14px;border:2p
 /* Une partition : en-tête serré, puis les pages à la suite */
 #p-titre{font-size:clamp(25px,6vw,34px);margin:0}
 #origine{margin:4px 0 16px;font-size:17px;color:var(--gris)}#origine b{color:var(--encre)}#origine>b:first-child{font-size:20px;font-weight:500}
-#tonalite{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}#tonalite select{flex:1 1 200px;max-width:none;min-height:50px}
+#tonalite{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}#compteur{flex:none;width:92px;display:grid;place-items:center;border-radius:14px;background:color-mix(in srgb,var(--encre) 8%,transparent);font-size:18px;font-weight:650;white-space:nowrap}
+#tonalite select{padding:0 4px 0 10px;font-size:17px;flex:1 1 170px;max-width:none;min-height:50px}
 #tons{flex:1 1 320px;display:grid;grid-template-columns:1fr 1fr 1.45fr 1fr 1fr;gap:6px}
 #tons button{touch-action:manipulation;min-height:56px;padding:4px 2px;border:2px solid var(--trait);border-radius:12px;background:var(--carte);color:inherit;font:inherit;font-size:16px;font-weight:600;line-height:1.2;cursor:pointer}
 @media(max-width:390px){#tons button{word-spacing:100vw}}   /* un mot par ligne, pareil sur les cinq */
