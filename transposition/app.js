@@ -1,8 +1,8 @@
-import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myed5rvi';
-import { mettreEnPage, enPdf } from './rendu.js?v=myed5rvi';
-import * as depot from './depot.js?v=myed5rvi';
-import * as corriger from './corriger.js?v=myed5rvi';
-import { dechiffrer } from './coffre.js?v=myed5rvi';
+import { transposer, decalage, armureDe, lireTonalite, nomTonalite, nomArmure } from './musique.js?v=myedm3h8';
+import { mettreEnPage, enPdf } from './rendu.js?v=myedm3h8';
+import * as depot from './depot.js?v=myedm3h8';
+import * as corriger from './corriger.js?v=myedm3h8';
+import { dechiffrer } from './coffre.js?v=myedm3h8';
 
 const $ = (s) => document.querySelector(s);
 const el = (nom, texte, props = {}, suite) => { const e = Object.assign(document.createElement(nom), { textContent: texte ?? '' }, props); if (suite) e.append(suite); return e; };
@@ -34,8 +34,8 @@ const simple = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLower
 const ordre = (a, b) => a.localeCompare(b, 'fr', { sensitivity: 'base', numeric: true });
 
 function ligne(p, avecCompositeur) {
-  const b = el('button'), t = lireTonalite(p.pages[0].tonalite, p.pages[0].abc);
-  const infos = [avecCompositeur && p.compositeur, nomTonalite(t, 0, 0), p.note].filter(Boolean).join(', ');
+  const b = el('button'), n = p.pages.length;
+  const infos = [avecCompositeur && p.compositeur, `${n} page${n > 1 ? 's' : ''}`].filter(Boolean).join(', ');
   b.append(el('b', p.titre), el('span', infos));
   b.onclick = () => { history.pushState({ id: p.id }, ''); ouvrir(p); };
   return b;
@@ -123,7 +123,7 @@ function entete() {
   const armure = (n) => ` (${nomArmure(n)})`;
   // rien ici ne change de hauteur avec la tonalité : les boutons restent sous le doigt
   $('#p-titre').textContent = p.titre;
-  $('#origine').replaceChildren(el('b', p.compositeur), el('br'), 'Original en ', el('b', nomTonalite(ton, q, 0)), armure(q));
+  $('#origine').replaceChildren(el('b', p.compositeur), p.note ? `, ${p.note}` : '', el('br'), 'Original en ', el('b', nomTonalite(ton, q, 0)), armure(q));
   document.querySelectorAll('#tons button').forEach((b) => {
     const pas = +b.dataset.pas;
     if (pas) b.disabled = Math.abs(c + pas) > 12; else b.setAttribute('aria-pressed', !c);
