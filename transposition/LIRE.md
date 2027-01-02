@@ -61,6 +61,9 @@ Guide à enrichir : après chaque lecture, ou quand Corentin signale une erreur,
 - Note commune à deux voix, avec deux queues : l'écrire dans les deux voix, et répéter l'altération après le &.
 - Une liaison s'écrit seulement si son arc est imprimé, même quand la phrase semble l'appeler.
 - Doigtés et marques au crayon : à ne pas confondre avec des altérations.
+- Trois croches en trop pour la mesure, sans « 3 » imprimé : triolet sous-entendu, comme aux endroits semblables ; l'écrire (3.
+- Seconde voix (&) dans une page qui a aussi des triolets : ajouter « & x6 » (toute la mesure) aux mesures à triolet de la même portée, sinon l'affichage décale la seconde voix. Une tenue qui passe d'une voix à l'autre déborde sur toute la suite : mettre ses deux notes dans la même voix.
+- Pédale : "_Ped." et "_✻" en texte sous la portée.
 
 ## Erreurs mesurées
 
